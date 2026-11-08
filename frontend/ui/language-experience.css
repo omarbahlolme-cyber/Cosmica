@@ -31,7 +31,7 @@ body.world-page.course-interface .language-box { background: #171d31; border: 1p
 body.world-page.course-interface :is(.language-search,.language-pill) { border-color: #41455f; background: #111727; color: #dfe3f4; box-shadow: none; }
 body.world-page.course-interface .language-pill:is(.active,[aria-pressed="true"]) { background: #3c3660; color: #f2edff; border-color: #ad9cde; }
 body.world-page.course-interface #maps .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-body.world-page.course-interface #maps .map-card { display: flex; align-items: center; gap: 12px; min-height: 190px; padding: 24px; background: linear-gradient(125deg, #222942, #151c30); border: 1px solid #41475e; border-radius: 22px; box-shadow: none; text-decoration: none; overflow: hidden; }
+body.world-page.course-interface #maps .map-card { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; min-height: 190px; padding: 24px; background: linear-gradient(125deg, #222942, #151c30); border: 1px solid #41475e; border-radius: 22px; box-shadow: none; text-decoration: none; overflow: hidden; }
 body.world-page.course-interface #maps .map-card::before,
 body.world-page.course-interface #maps .map-card::after,
 body.world-page.course-interface #maps .map-card :is(.map-icon,.map-stamp) { display: none; }
@@ -46,6 +46,13 @@ body.world-page.course-interface :is(.word-card,.phrase-card,.letter-card,.gramm
 body.world-page.course-interface :is(.word,.letter) { color: #eff2ff; text-shadow: none; }
 body.world-page.course-interface :is(.word-translation,.phrase-translation) { color: #abe7da; }
 body.world-page.course-interface :is(.seo-map-hero,.seo-map-support,.seo-map-preview-section,#seo-guides,#course-faq) { background: #111829aa; border: 1px solid #31394f; border-radius: 22px; padding: 26px; }
+body.world-page.course-interface .section.reveal { opacity: 1; transform: none; }
+body.world-page.course-interface:not(.show-language) #language { display: none; }
+body.world-page.course-interface .section-title :is(h2,h3) { color: #f1f0eb; }
+body.world-page.course-interface .section-title p { color: #b5bdd2; }
+body.world-page.course-interface .faq-item { border: 1px solid #343e56; border-radius: 12px; background: #171d31; margin-top: 10px; color: #dce2f3; }
+body.world-page.course-interface .faq-question { color: #e5e7f4; padding: 14px 16px; }
+body.world-page.course-interface .faq-answer { padding: 0 16px 14px; color: #b9c3db; }
 body.world-page.course-interface :is(a,button,input,select,textarea):focus-visible { outline: 2px solid #b8acef; outline-offset: 4px; }
 @media(prefers-reduced-motion:no-preference) {
   .course-hero-art svg { animation: course-planet-float 6s ease-in-out infinite; }
