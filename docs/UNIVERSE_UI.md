@@ -1,5 +1,132 @@
 # Cosmica homepage interface
 
+**Matching galaxy menus, 8 November 2026:** All galaxies and Switch galaxy now
+reuse the map illustration builder for the nine subject icons, sharing contours,
+gradients, palettes and shaded edges. The overview item uses a small spiral galaxy.
+Menu hover uses the same gentle float timing, with reduced-motion support. The
+old separate icon renderer and decorative plus details were removed. Desktop/phone
+checks compare all nine map/menu contours and verify both menu entry points.
+
+**Homepage Mimi, 8 November 2026:** restored the original CSS mint alien in the
+introduction area: below the main action on desktop, alongside it on phones.
+Its accessible button opens the existing chat dialog; no chat backend or course
+state changes were made. Character markup has no legacy movement/speech IDs, so
+the old speech-following runtime is not attached. Existing CSS idle animation is
+reused, disabled for reduced motion. Selected-galaxy views hide the character.
+
+**Galaxy vector trial, 8 November 2026:** the user requested an alternative to
+particle-contour symbols. Map artwork now uses the existing subject paths as bold
+layered vector illustrations, gradient fills, contrasting accents and shaded
+edges. Sparse orbiting dust and the generated sky remain. Hover/focus uses the
+cards' gentle 3-second float; reduced motion disables it. Positions, selection
+targets, labels and subject links are unchanged. Menu artwork remains independent.
+The old contour-particle builder was removed; rollback requires restoring that
+builder/draw block and hover CSS, then rebuilding focused assets. Desktop/phone
+Chromium checks cover nine symbols, motion modes, selection and horizontal overflow.
+
+**Language subject planets, 8 November 2026:** language catalog cards now show
+shaded planets with twelve palettes, atmospheric bands, optional rings and centered
+language glyphs. This replaces the previous writing/communication objects. Other
+subject illustrations, galaxy-map artwork and all course links/interiors remain
+unchanged. All twelve planets/links and phone overflow were checked in Chromium.
+
+**Premium panel consistency, 8 November 2026:** removed discovery/flight theme
+overrides from premium setup, checkout and related premium surfaces. The shared
+language styles own their gradients, borders, buttons and animation everywhere.
+Shared overlay typography prevents inherited page fonts/sizes from changing the
+panel. Billing, entitlements and checkout actions are unchanged.
+
+**Hover re-entry correction, 8 November 2026:** removed time-based hover cue
+cooldowns. Leaving a galaxy/subject and entering it again always plays its cue;
+movement between children of the same control still does not retrigger it.
+Header Search remains silent on hover. This supersedes the previous cooldowns.
+
+**Interaction audio placement correction, 7 November 2026:** restored the previous
+glassy cue recipes without cycling pitch variants. Hover sounds are limited to
+galaxy destinations and subject cards; generic buttons and header Search remain
+silent on hover. Destination hover cues have a 400ms global interval and 1.2s
+per-target cooldown to prevent rapid repetition. Selection, panel open/close,
+and search typing retain their own cues and the doubled interaction volume.
+
+**Universal logo correction, 7 November 2026:** every header uses the clean static
+homepage-style planet mark, without a box, border, glow, tilt, rotation, or animated
+filters in resting/hover/active states. The legacy shared logo effect code and
+styles were removed; the mathematics mark uses the same planet illustration.
+Keyboard focus remains visible on the home link. This supersedes earlier logo
+animation and exception decisions.
+
+**Static shared logos, 7 November 2026:** outside the universe/galaxy view, the
+shared header logo remains static on load, hover and press. Legacy spin/tilt/burst
+handlers are not bound there; the shared shell suppresses rotation and animated
+filter changes. Homepage and galaxy logos are unchanged. This supersedes the
+earlier shared-logo rotation decision.
+
+**Profile isolation, 7 November 2026:** an open account panel has a transparent
+full-viewport input backdrop beneath it, preventing hover styles and pointer
+interaction on the underlying page. Discovery interaction sounds ignore outside
+hover while the account is open. Focus returning to background controls is moved
+inside the panel; higher account-action modals remain accessible. The backdrop
+is removed when the panel closes, and outside dismissal consumes its click.
+
+**Subject hover markers, 7 November 2026:** removed the separate cross-shaped
+focus star that appeared on a selected galaxy when hovering/focusing catalog
+subjects. Decorative plus labels remain removed; learning/math notation is
+preserved. Subject previews no longer add a positional marker to galaxy artwork.
+
+**Background input blocking, 7 November 2026:** account panels and the galaxy
+switcher consume outside presses/clicks before underlying controls can handle
+them. Account dismissal now happens during click, after validating the outside
+press/release, rather than on pointerup. The galaxy index no longer closes on
+pointerdown. A dismissal click does not navigate or open another panel. Native
+modal dialogs retain their existing backdrop click handling.
+
+**Latest interaction audio, 7 November 2026:** the low swells/air sweeps were
+rejected. Discovery now uses short glassy electronic console cues with stepped
+harmonics and a quick transient (65–270ms), distinct for hover, selection and
+panel actions. Cached finite buffers replace the previous noise/oscillator graph.
+Typing and language audio remain unchanged. No continuous tone is introduced.
+
+**Interaction audio, 7 November 2026:** discovery hover, galaxy/subject selection,
+and panel cues use brief low-register layered swells with filtered air rather
+than high pitched pings. Closing panels sweeps downward; opening/selection sweeps
+upward. Sources stop and disconnect within 0.5 seconds, with hover rate limiting.
+Search typing clicks and language-course audio are unchanged. This remains
+gesture-gated interaction audio, with no continuous homepage soundtrack.
+
+**Shared logo rotation, 7 November 2026:** the shared `.brand-mark` spin uses a
+browser-managed individual-rotation animation instead of per-frame JavaScript
+custom-property writes. Repeated hover/click events do not restart a running spin;
+burst feedback no longer forces a synchronous layout read. Pointer tilt remains
+separate and reduced-motion users receive no spin. Syntax, asset/build, bloat,
+and source-budget checks pass. Isolated Chromium confirmed rotation progression,
+no per-frame spin-property writes, and reduced-motion handling on language/legal
+pages. Local main-thread frame sampling was uneven (language p95 373.6ms; legal
+maximum over 20 frames 44.2ms), so this does not establish smooth rendering on
+physical devices or resolve unrelated language-page main-thread work.
+
+**Galaxy hover, 7 November 2026:** hover and keyboard preview brighten the subject
+stars and scattered dust with a small silhouette-following glow. There is no
+separate circular hover light, and the existing background halo does not brighten
+on hover. Galaxy positions, selection targets, and motion remain unchanged.
+
+**Refresh behavior, 7 November 2026:** refreshing a page returns to the top across
+the shared website runtime and standalone mathematics studio. Galaxy filters
+survive refresh, but their saved scroll position does not. Ordinary navigation
+and browser Back/Forward retain their existing behavior.
+
+**Galaxy entry, 7 November 2026:** explicit galaxy selection always opens at the
+top and focuses the main galaxy title, regardless of motion settings or previous
+scroll position. Saved filters remain; browser Back/Forward still restores its
+own history position. This supersedes earlier per-galaxy scroll-resume descriptions.
+
+**Scene behavior, 7 November 2026:** homepage motion and sound buttons are removed.
+The existing animation runs by default and follows the system reduced-motion
+preference. Two-tone ambient sound is enabled by default; its gain is increased
+from 0.035 to 0.1, and selection/hover tones are louder. Startup attempts playback
+without delaying navigation. Browser autoplay restrictions may require the first
+click, tap, or key press to resume audio. Hidden tabs suspend it; navigation closes
+the context. Language lesson audio retains its existing controls.
+
 **Latest cleanup, 7 November 2026:** all galaxy catalogs omit the subject
 instruction, previous/next controls, availability checkbox and card badges,
 numbered galaxy headings, and generated SYSTEM labels. Unlinked subjects remain
@@ -118,7 +245,7 @@ retain their twelve public routes, progress identities, access, and content.
 - Cards use original vector-style planets and animated details. The hero
   uses SVG illustration, not generated images or third-party channel artwork.
 - Motion respects the operating-system preference and can be controlled explicitly.
-  Sound starts off; optional short tones are synthesized locally. Inactive tabs
+  Homepage interaction sounds play when the browser permits playback; there is no continuous background tone. Tones are synthesized locally. Inactive tabs
   suspend sound and scene updates. Normal page scrolling remains available.
 - Browsing state stays within the current visit and browser history. Denied browser
   storage does not prevent galaxy selection, filtering, search, or course entry.
@@ -481,3 +608,51 @@ The subject-star artwork extraction also requires its module, scene import, and
 hashed build-input entry to be restored together with the matching artifacts.
 The space backdrop similarly requires its module, scene integration, scoped CSS,
 and hashed build-input entry to stay aligned with the generated artifacts.
+
+Background audio decision, 7 November 2026: the continuous soundtrack and its Sound control are limited to existing language pages (`world-page`). Other pages do not start that engine, including when a saved sound-on preference exists. Homepage short interaction tones remain enabled.
+
+Footer decision, 7 November 2026: use the existing language footer universally: Cosmica Academy on the left, the existing language sentence and Privacy / Terms / License links on the right, with responsive wrapping. Keep all existing footer actions, including homepage About, Ask Mimi and Feedback. Every footer link/action uses the same sky-blue color; surrounding text stays muted. Preserve mathematics browser-local save notices near its controls.
+
+Profile UI decision, 7 November 2026: reuse the language profile trigger and account menu everywhere, including their native palette, light sheen/swoosh, hover and open/close interactions. The shared runtime and style.css own account UI; discovery/flight skins no longer override it. Preserve the universal plan label beneath active days, responsive geometry, reduced motion and account behavior.
+
+Shared button finish, 7 November 2026: all pages load `ui/button-effects.css` and `ui/button-effects.js` through the shared content fingerprint. A decorative, aria-hidden layer adds glass highlights and a 0.4-second hover/focus sweep without replacing native colors, icons, actions or existing pseudo-elements. Dynamic buttons are decorated once after insertion or content replacement. Galaxy artwork targets and invisible backdrop buttons are excluded; native profile/menu sheen is retained without a duplicate sweep. Disabled buttons suppress the layer; reduced motion suppresses its sweep. Rollback consists of removing the two page references and their shared fingerprint/sync entries; underlying button behavior is unchanged.
+
+Galaxy menu illustration decision, 7 November 2026: menu cards use subject-colored dark surfaces and bold layered vector illustrations derived from the existing galaxy contours, with small orbital details and gentle hover/focus movement. This applies to the index/switcher only; cinematic map artwork is unchanged. Reduced motion disables the illustration movement.
+
+Galaxy artwork refinement, 7 November 2026 (user requested): map symbols retain their subject contours, sizes and positions, with richer two-color nebula clouds, fine rotating dust filaments and brighter colored star fields. Existing motion/reduced-motion behavior and selection targets remain unchanged. This supersedes the earlier artwork-freeze only for these authorized visual refinements.
+
+Galaxy revision, 7 November 2026: the user rejected the added orbital-ring/solid-outline treatment. Those additions are removed. Subject contours now carry variable-density star clusters, scattered outer stars and localized two-color dust knots; original map positions and selection are preserved. Existing subtle dust rotation and twinkling continue with reduced-motion support.
+
+Latest galaxy direction, 7 November 2026: restore the original clean star contours and particle density. Add only restrained directional starlight, a slight rear particle layer and softly offset dust lighting for depth. The dense-cluster revision and orbital rings are rejected. Preserve map positions and interactions. The account panel outer frame is restored independently of its attached single-border circular close control.
+
+Subject catalog illustration update, 7 November 2026: all 45 discovery subject cards use original colorful SVG space scenes from `ui/subject-card-art.js`, with subject-specific objects and language glyph planets. The module is bundled into the existing renderer and tracked as a focused build input. Existing course URLs, unlinked subjects, language interiors and galaxy-map artwork are preserved. Catalog cards are scoped in language-chrome.css; the missing-renderer glyph fallback remains. Linked cards have gentle hover/focus movement unless reduced motion is requested. Local checks cover all nine catalogs at 390px and 1440px, text overflow and link invariants.
+
+Subject artwork refinement, 7 November 2026: all 45 subjects now have distinct illustration recipes and silhouettes, including twelve separate writing/communication objects for language cards. Repeated generic objects are replaced with relevant tools or scenes. Decorative plus signs beside card illustrations are removed. Course interiors and routes remain unchanged. All nine catalogs were checked at 390px/1440px and illustration uniqueness was verified.
+
+Galaxy catalog background, 7 November 2026: space continues behind subject catalogs with a restrained static star field and nebula tint that darkens downward. The hero background fades through a mask into this shared lower layer instead of ending against a flat strip. Decorative layers do not intercept input.
+
+Catalog background correction, 7 November 2026: the added tiled lower starfield and nebula tint are rejected and removed. Restore the previously accepted soft hero-to-dark-catalog fade; keep subject artwork unchanged.
+
+Latest catalog transition, 7 November 2026: extend the actual generated sky behind the selected galaxy and its catalog, with a gradual downward darkening over the whole page. Do not replace it with a separate tiled star pattern or an early empty band. The renderer shares its generated background image via a main-element CSS property; overview rendering stays native.
+
+Header/footer glass, 7 November 2026: shared shells use translucent midnight-blue glass with restrained violet/teal highlights and background blur. Preserve existing navigation geometry, readable text and sky-blue footer links.
+
+Panel dismissal correction, 7 November 2026: rapid double-clicks on panel openers must not immediately dismiss the window. Repeated presses in the opener bounds are ignored briefly during activation; a distinct press-and-release outside still closes it. Account trigger double-clicks are treated as one activation. Movement, hover and drags alone do not dismiss windows. Header/footer opening regressions are included in the browser verifier.
+
+Backdrop click-through fix, 7 November 2026: dialogs validate an outside pointer press/release but dismiss only during the subsequent click, consuming that click. Do not close dialogs on pointerup, which can let the click select a galaxy behind them. Respect already-handled Escape keys. Closing footer dialogs must preserve the current route.
+
+Universal shell decision, 7 November 2026: `frontend/ui/site-shell.css` owns the homepage glass finish for shared headers and footers, including language pages and lessons. The shared content fingerprint versions this stylesheet on every HTML page. It preserves page-specific navigation and course interiors; footers share compact spacing, responsive wrapping, and sky-blue actions. Earlier duplicated glass overrides in `style.css` and `language-chrome.css` are removed.
+
+Entrepreneurship artwork refinement, 8 November 2026: replace the asymmetric turquoise bulb with a balanced warm-gold glass silhouette, shaded edge, soft highlight, compact filament and blue screw base. Other catalog illustrations and navigation remain unchanged. Verified at 390px and 1440px; renderer build check passes.
+
+Anatomy catalog artwork, 8 November 2026: Anatomy & Physiology uses a layered human torso with visible lungs and airway instead of repeating the Health galaxy heart contour. Galaxy artwork, course links and other subject illustrations are preserved.
+
+Language planet halo refinement, 8 November 2026: all twelve language planets have the tilted orbital halo. A slightly wider orbit and subtly smaller centered glyph leave a tiny clear gap between lettering and the foreground halo; colors, atmospheric bands, shading and course links remain unchanged. This supersedes the earlier occasional-ring choice.
+
+Language card motion refinement, 8 November 2026: retain the existing six-unit planet float on a persistent paused animation, resuming on hover or keyboard focus instead of recreating it and snapping back at every card exit. A transform layer hint and translate3d keep motion isolated from layout. Reduced motion removes the animation; other subject and galaxy animations remain unchanged.
+
+Language card animation correction, 8 November 2026: move planet artwork into a separate transparent SVG inside an animated HTML layer, leaving the card sky fixed. The gentle float runs continuously instead of pausing at hover boundaries; reduced motion removes it. This supersedes the paused SVG-transform approach. Planet definitions move with their artwork to preserve unique gradient IDs and links remain unchanged.
+
+Language card hover correction, 8 November 2026: animate the separate planet layer only during hover or keyboard focus. Pause on exit and resume from the same phase; continuous idle motion is removed. Reduced motion remains static.
+
+Language hover timing, 8 November 2026: shorten the planet float cycle to 2.4 seconds and begin at the midpoint with immediate velocity. Matched quarter-cycle easing keeps smooth reversals and a seamless loop; hover/focus-only activation and reduced motion are preserved.

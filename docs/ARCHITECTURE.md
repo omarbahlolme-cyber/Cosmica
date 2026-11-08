@@ -1,5 +1,10 @@
 # Cosmica: existing architecture
 
+**Visual trial, 8 November 2026:** the existing SVG galaxy renderer now draws
+layered vector symbols from the shared subject contours instead of contour star
+batches. The focused bundle/build contract and galaxy navigation are unchanged.
+The verifier checks vector layers in place of the former star-count contract.
+
 **Inspection/update date:** 25 October 2026. This document describes the repository,
 including pre-existing uncommitted work and the first runtime-stabilization slice.
 It is not a deployed-system audit or a claim that the entire test suite passes.
@@ -155,7 +160,9 @@ Three.js runtime. Native HTML owns category selection, search, filters, and cour
 links. Hover/focus previews leave selection and routes unchanged. The header has
 the home logo, Search, and account access; phones retain Galaxies and Search.
 Saved and Recently opened controls and tracking have been removed from this UI.
-Reduced motion and the motion control stop continuous animation; offscreen scenes
+System reduced motion stops continuous animation; homepage motion/sound buttons
+are removed. Short interaction sounds default on without a continuous background tone, resumes after a trusted interaction if
+autoplay is blocked, and suspends in hidden tabs. Offscreen scenes
 and inactive tabs suspend updates. If the bundle is unavailable, a CSS illustration
 and the complete HTML subject browser remain available.
 
@@ -429,3 +436,13 @@ and restore evidence, provider availability/cost boundaries, and realistic capac
 Select simulation engines, execution isolation, retrieval technology, and collaboration
 infrastructure through focused prototypes and threat/performance models. None is a
 completed architectural decision merely because it appears in the vision.
+
+Background audio decision, 7 November 2026: the continuous soundtrack and its Sound control are limited to existing language pages (`world-page`). Other pages do not start that engine, including when a saved sound-on preference exists. Homepage short interaction tones remain enabled.
+
+Profile UI decision, 7 November 2026: reuse the language profile trigger and account menu everywhere, including their native palette, light sheen/swoosh, hover and open/close interactions. The shared runtime and style.css own account UI; discovery/flight skins no longer override it. Preserve the universal plan label beneath active days, responsive geometry, reduced motion and account behavior.
+
+Shared button finish, 7 November 2026: all pages load `ui/button-effects.css` and `ui/button-effects.js` through the shared content fingerprint. A decorative, aria-hidden layer adds glass highlights and a 0.4-second hover/focus sweep without replacing native colors, icons, actions or existing pseudo-elements. Dynamic buttons are decorated once after insertion or content replacement. Galaxy artwork targets and invisible backdrop buttons are excluded; native profile/menu sheen is retained without a duplicate sweep. Disabled buttons suppress the layer; reduced motion suppresses its sweep. Rollback consists of removing the two page references and their shared fingerprint/sync entries; underlying button behavior is unchanged.
+
+Subject catalog illustration update, 7 November 2026: all 45 discovery subject cards use original colorful SVG space scenes from `ui/subject-card-art.js`, with subject-specific objects and language glyph planets. The module is bundled into the existing renderer and tracked as a focused build input. Existing course URLs, unlinked subjects, language interiors and galaxy-map artwork are preserved. Catalog cards are scoped in language-chrome.css; the missing-renderer glyph fallback remains. Linked cards have gentle hover/focus movement unless reduced motion is requested. Local checks cover all nine catalogs at 390px and 1440px, text overflow and link invariants.
+
+Universal shell decision, 7 November 2026: `frontend/ui/site-shell.css` owns the homepage glass finish for shared headers and footers, including language pages and lessons. The shared content fingerprint versions this stylesheet on every HTML page. It preserves page-specific navigation and course interiors; footers share compact spacing, responsive wrapping, and sky-blue actions. Earlier duplicated glass overrides in `style.css` and `language-chrome.css` are removed.

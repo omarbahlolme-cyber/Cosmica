@@ -23,6 +23,11 @@ for (const entry of fs.readdirSync(FRONTEND_ROOT, { withFileTypes: true })) {
   const before = fs.readFileSync(filePath, "utf8");
   let after = before;
   after = replaceAssetQuery(after, "style.css");
+  after = replaceAssetQuery(after, "ui/site-shell.css");
+  after = replaceAssetQuery(after, "ui/language-experience.css");
+  after = replaceAssetQuery(after, "ui/language-experience.js");
+  after = replaceAssetQuery(after, "ui/button-effects.js");
+  after = replaceAssetQuery(after, "ui/button-effects.css");
   after = replaceAssetQuery(after, "app.js");
   after = replaceAssetQuery(after, "maps/style-maps.css");
   if (after !== before) {

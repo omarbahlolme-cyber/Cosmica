@@ -28,6 +28,7 @@ const ASSET_PATHS = Object.freeze([
 const BUILD_INPUT_PATHS = Object.freeze([
   "frontend/ui/cosmic-scene.js",
   "frontend/ui/subject-star-clusters.js",
+  "frontend/ui/subject-card-art.js",
   "frontend/ui/space-backdrop.js",
   "scripts/build-universe.js",
   "scripts/lib/universe-assets.js",

@@ -13,6 +13,17 @@
    7) Card speech logic (letters/words/phrases)
    8) Performance telemetry + bootstrap loader
    -------------------------------------------------------------------------- */
+// Refresh starts at the top; ordinary links and Back/Forward retain their behavior.
+if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+  history.scrollRestoration = "manual";
+  const resetRefreshScroll = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+  };
+  window.addEventListener("load", resetRefreshScroll);
+  window.addEventListener("pageshow", resetRefreshScroll);
+  resetRefreshScroll();
+}
 const starfields = document.querySelectorAll(".starfield");
 const soundToggle = document.getElementById("soundToggle");
 const soundLabel = soundToggle ? soundToggle.querySelector(".sound-label") : null;
@@ -949,8 +960,8 @@ const createCosmicaAuthClient = () => {
       const serviceUnavailable = /^(?:Email verification|Premium checkout) is not configured yet\.?$/.test(message);
       const displayMessage = serviceUnavailable
         ? interfaceMessage(message, message.startsWith("Email")
-          ? "Email verification is unavailable. Please contact support."
-          : "Checkout is unavailable. Please try again.")
+          ? "Email verification could not start. Please contact support."
+          : "Checkout could not start. Please try again.")
         : message;
       const error = new Error(displayMessage);
       error.status = response.status;
@@ -1610,9 +1621,9 @@ const createCosmicaGamificationClient = () => {
         state.ready = true;
         state.loading = false;
         if (status === 404) {
-          state.error = interfaceMessage("Auth API is unavailable (404). Start the backend server with npm start.", "Sign-in is unavailable. Please try again.");
+          state.error = interfaceMessage("Auth API returned 404. Start the backend server with npm start.", "Sign-in could not start. Please try again.");
         } else if (status > 0) {
-          state.error = interfaceMessage(`Auth request failed (${status}).`, "Sign-in is unavailable. Please try again.");
+          state.error = interfaceMessage(`Auth request failed (${status}).`, "Sign-in could not start. Please try again.");
         } else {
           state.error = interfaceMessage("Auth API is unreachable. Check that the backend server is running.", "Unable to connect. Check your connection and try again.");
         }
@@ -2068,6 +2079,7 @@ const setupAccountHub = () => {
             <div class="account-menu-topline">
               <div class="account-menu-name"></div>
               <div class="account-menu-summary">
+                <div class="account-menu-activity-copy">
                 <div class="account-menu-stat account-menu-stat-streak">
                   <span class="account-menu-stat-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" focusable="false" class="account-menu-icon-streak">
@@ -2077,6 +2089,8 @@ const setupAccountHub = () => {
                     </svg>
                   </span>
                   <span class="account-menu-streak">1 active day</span>
+                </div>
+                  <span class="account-menu-plan-status">(Free plan)</span>
                 </div>
                 <div class="account-menu-stat account-menu-stat-achievement">
                   <span class="account-menu-stat-icon" aria-hidden="true">
@@ -2093,7 +2107,6 @@ const setupAccountHub = () => {
             </div>
             <div class="account-menu-level"></div>
             <div class="account-menu-xp"></div>
-            <div class="account-menu-plan-status">(Free plan)</div>
             <div class="account-menu-xpbar" aria-hidden="true">
               <span class="account-menu-xpfill"></span>
             </div>
@@ -2190,6 +2203,11 @@ const setupAccountHub = () => {
     </div>
   `;
   document.body.appendChild(dropdown);
+  const accountBackdrop = document.createElement("div");
+  accountBackdrop.className = "account-backdrop";
+  accountBackdrop.setAttribute("aria-hidden", "true");
+  accountBackdrop.hidden = true;
+  document.body.appendChild(accountBackdrop);
 
   const premiumSetupOverlay = document.createElement("div");
   premiumSetupOverlay.className = "premium-setup-overlay";
@@ -3361,23 +3379,23 @@ const setupAccountHub = () => {
 
         if (returnedHtml) {
           lastErrorMessage =
-            interfaceMessage("Google authentication endpoint returned website HTML instead of API JSON. Ensure the app is running through the backend server and /api routes are not being rewritten to index.html.", "Google sign-in is unavailable. Please try again.");
+            interfaceMessage("Google authentication endpoint returned website HTML instead of API JSON. Ensure the app is running through the backend server and /api routes are not being rewritten to index.html.", "Google sign-in could not start. Please try again.");
           continue;
         }
 
         if (response.status === 404) {
-          lastErrorMessage = interfaceMessage(`Google authentication endpoint not found (${response.status}).`, "Google sign-in is unavailable. Please try again.");
+          lastErrorMessage = interfaceMessage(`Google authentication endpoint not found (${response.status}).`, "Google sign-in could not start. Please try again.");
           continue;
         }
 
         lastErrorMessage = String(
-          payload?.error || `Google authentication unavailable (${response.status})`
+          payload?.error || `Google authentication failed (${response.status})`
         );
       }
 
-      throw new Error(lastErrorMessage || "Google authentication is unavailable right now.");
+      throw new Error(lastErrorMessage || "Google sign-in could not start. Please try again.");
     } catch (error) {
-      setFeedback(error?.message || "Google authentication is unavailable right now.", "error");
+      setFeedback(error?.message || "Google sign-in could not start. Please try again.", "error");
     }
   };
 
@@ -3441,14 +3459,15 @@ const setupAccountHub = () => {
     const viewportTop = viewport.top;
     const viewportRight = viewportLeft + viewport.width;
     const viewportBottom = viewportTop + viewport.height;
-    const triggerRect = trigger.getBoundingClientRect();
-    const navRect = nav?.getBoundingClientRect?.() || { bottom: triggerRect.bottom };
     const width = Math.min(360, Math.max(280, viewport.width - 16));
     dropdown.style.width = `${width}px`;
     const maxLeft = Math.max(viewportLeft + 8, viewportRight - width - 8);
-    const left = Math.max(viewportLeft + 8, Math.min(maxLeft, triggerRect.right - width));
-    const topAnchor = Math.max(triggerRect.bottom, Number(navRect.bottom) || triggerRect.bottom);
-    const preferredTop = topAnchor + 14;
+    const edgeGap = viewport.width <= 640 ? 12 : 24;
+    const left = Math.max(viewportLeft + 8, Math.min(maxLeft, viewportRight - width - edgeGap));
+    // Anchor to viewport/header dimensions, never the scrolled header rectangle.
+    // The account scroll lock can change that rectangle while the menu opens.
+    const topAnchor = viewportTop + (nav?.offsetHeight || 80);
+    const preferredTop = topAnchor + 4;
     const minTop = viewportTop + 8;
     const maxTop = Math.max(minTop, viewportBottom - 200);
     const top = Math.max(minTop, Math.min(maxTop, preferredTop));
@@ -3531,6 +3550,7 @@ const setupAccountHub = () => {
   };
 
   const openDropdown = () => {
+    accountBackdrop.hidden = false;
     dropdown.hidden = false;
     trigger?.setAttribute("aria-expanded", "true");
     hideTriggerNoticeBubble();
@@ -3557,6 +3577,7 @@ const setupAccountHub = () => {
   };
 
   const closeDropdown = () => {
+    accountBackdrop.hidden = true;
     dropdown.hidden = true;
     trigger?.setAttribute("aria-expanded", "false");
     syncAuthDropdownBodyLock();
@@ -3870,7 +3891,7 @@ const setupAccountHub = () => {
     const safeUrl = sanitizePremiumCheckoutUrl(url);
     if (!safeUrl) {
       setPremiumCheckoutPrimaryState(false);
-      setPremiumCheckoutFeedback("Secure checkout URL is unavailable. Please try again.", "error");
+      setPremiumCheckoutFeedback("The secure checkout link could not load. Please try again.", "error");
       return;
     }
     setPremiumCheckoutPrimaryState(true);
@@ -3901,13 +3922,13 @@ const setupAccountHub = () => {
       }
       if (loadResult?.reason === "not_configured") {
         setPremiumCheckoutFeedback(
-          interfaceMessage("Premium checkout is not configured on the server yet. Please contact support.", "Checkout is unavailable. Please contact support."),
+          interfaceMessage("Premium checkout is not configured on the server yet. Please contact support.", "Checkout could not start. Please contact support."),
           "error"
         );
         return;
       }
       setPremiumCheckoutFeedback(
-        "Secure checkout is currently unavailable. Please try again.",
+        "Secure checkout could not start. Please try again.",
         "error"
       );
     } else {
@@ -4099,7 +4120,7 @@ const setupAccountHub = () => {
       } else if (code === "gift_revoked") {
         showTriggerNoticeBubble("This gift link is no longer available.", "warning", 9000);
       } else {
-        showTriggerNoticeBubble("Gift link is invalid or unavailable.", "error", 9000);
+        showTriggerNoticeBubble("This gift link could not be opened.", "error", 9000);
       }
       clearPendingGiftTokenState({ clearPrompt: true });
       pendingGiftTokenPreviewResolved = true;
@@ -4410,7 +4431,7 @@ const setupAccountHub = () => {
       }
       setPremiumCheckoutPrimaryState(false);
       setPremiumCheckoutFeedback(
-        "Secure checkout is currently unavailable. Please try again.",
+        "Secure checkout could not start. Please try again.",
         "error"
       );
       return;
@@ -5261,14 +5282,41 @@ const setupAccountHub = () => {
     closeDropdown();
     trigger.focus({ preventScroll: true });
   });
-  trigger?.addEventListener("click", () => {
+  let accountActivation = null;
+  trigger?.addEventListener("click", (event) => {
+    if (event.detail > 1) return;
     if (dropdown.hidden) {
+      accountActivation = { time: performance.now(), bounds: trigger.getBoundingClientRect() };
       openDropdown();
     } else {
       closeDropdown();
     }
   });
-  document.addEventListener("click", (event) => {
+  let outsideAccountPress = null;
+  let outsideAccountReleased = false;
+  const isOutsideAccount = (event) => {
+    const path = event.composedPath();
+    // Account actions can open a separate modal above the dropdown.
+    if (event.target.closest?.("dialog[open], .premium-setup-overlay:not([hidden]), .premium-checkout-overlay:not([hidden]), .premium-success-overlay:not([hidden]), .premium-gift-overlay:not([hidden])")) return false;
+    return !dropdown.hidden && !path.includes(accountSlot) && !path.includes(dropdown);
+  };
+  document.addEventListener("focusin", (event) => {
+    if (isOutsideAccount(event)) accountDropdownCard.querySelector("button:not([disabled]), input:not([disabled])")?.focus({ preventScroll: true });
+  });
+  // Record the actual press before any opening click or content rebuild runs.
+  document.addEventListener("pointerdown", (event) => {
+    outsideAccountReleased = false;
+    const path = event.composedPath();
+    const bounds = accountActivation?.bounds;
+    const repeatedOpeningPress = bounds && performance.now() - accountActivation.time < 500 &&
+      event.clientX >= bounds.left && event.clientX <= bounds.right &&
+      event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+    outsideAccountPress = !repeatedOpeningPress && event.isTrusted && event.button === 0 && isOutsideAccount(event)
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    if (isOutsideAccount(event)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
     if (
       !triggerNoticeBubble.hidden &&
       !accountSlot.contains(event.target) &&
@@ -5276,14 +5324,24 @@ const setupAccountHub = () => {
     ) {
       hideTriggerNoticeBubble();
     }
-    if (dropdown.hidden) {
-      return;
+  }, true);
+  document.addEventListener("pointerup", (event) => {
+    const press = outsideAccountPress;
+    outsideAccountPress = null;
+    outsideAccountReleased = Boolean(event.isTrusted && press?.id === event.pointerId && isOutsideAccount(event) && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 8);
+    if (isOutsideAccount(event)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
     }
-    if (accountSlot.contains(event.target) || dropdown.contains(event.target)) {
-      return;
-    }
-    closeDropdown();
-  });
+  }, true);
+  document.addEventListener("click", (event) => {
+    if (!isOutsideAccount(event)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (outsideAccountReleased) closeDropdown();
+    outsideAccountReleased = false;
+  }, true);
+  document.addEventListener("pointercancel", () => { outsideAccountPress = null; outsideAccountReleased = false; });
   window.addEventListener(
     "resize",
     () => {
@@ -5619,7 +5677,7 @@ const setupAccountHub = () => {
       const status = Number(error?.status || 0);
       const friendlyMessage =
         status === 404
-          ? "Subscription management is temporarily unavailable. Please refresh and try again."
+          ? "Subscription management could not load. Please refresh and try again."
           : String(error?.message || "Could not load subscription details right now.").trim();
       const fallback = resolveSubscriptionStateFromSnapshot(window.cosmicaGamification.getState());
       latestSubscriptionManageState = {
@@ -6860,7 +6918,7 @@ let typingTimer;
 let speakingTimer;
 let gazeResetTimer;
 let guideInteractionTimer;
-let speechReplayTimer;
+
 const chatHistory = [];
 let chatRequestInFlight = false;
 const MAX_VISIBLE_CHAT_MESSAGES = 16;
@@ -10224,49 +10282,6 @@ if (chatStatus) {
   setChatStatus(statusText ? statusText.textContent.trim() || "Mimi ready" : "Mimi ready");
 }
 
-const getReplaySpeechLine = () => {
-  const latestReply = String(lastMimiReply || "").trim();
-  if (latestReply) {
-    return latestReply;
-  }
-  const visibleText = speechText ? speechText.textContent.trim() : "";
-  if (visibleText) {
-    return visibleText;
-  }
-  const fallback =
-    defaultMimiPrompt ||
-    (speechText ? speechText.dataset.defaultMimiPrompt || speechText.dataset.text : "") ||
-    activeLine;
-  return String(fallback || "").trim();
-};
-
-if (speechBubble && speechText) {
-  speechBubble.tabIndex = 0;
-  speechBubble.setAttribute("role", "button");
-  speechBubble.setAttribute("aria-label", "Replay Mimi message");
-  const replayMimiBubble = () => {
-    const replayText = getReplaySpeechLine();
-    if (!replayText) {
-      return;
-    }
-    pulseGuideInteractivity(1120);
-    speechBubble.classList.add("is-replaying");
-    window.clearTimeout(speechReplayTimer);
-    speechReplayTimer = window.setTimeout(() => {
-      speechBubble.classList.remove("is-replaying");
-    }, 620);
-    speakLine(replayText, userHasMessagedMimi ? "curious" : "happy");
-  };
-  speechBubble.addEventListener("click", replayMimiBubble);
-  speechBubble.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-    event.preventDefault();
-    replayMimiBubble();
-  });
-}
-
 setupApiHealthIndicator();
 
 const createStars = (layer, count, sizeRange) => {
@@ -10950,10 +10965,16 @@ setupWorldPageInteractiveFx();
    Procedural soundscape used by home and world pages (toggle + intensity sync).
    ========================================================================== */
 let audioContext;
+const allowsAmbientSound = document.body.classList.contains("world-page");
+if (soundToggle && !allowsAmbientSound) soundToggle.hidden = true;
 let ambientGain;
 let ambientPlaying = false;
 let ambientPrimed = false;
 let desiredSoundOn = false;
+let ambientRequest = 0;
+try {
+  desiredSoundOn = allowsAmbientSound && Boolean(soundToggle) && localStorage.getItem("cosmica:ambient-sound") === "on";
+} catch { /* Sound still works when browser storage is unavailable. */ }
 let barTimer;
 let barCount = 0;
 let intensityRaf;
@@ -10989,6 +11010,7 @@ const resetAmbientEngine = () => {
 
 // Build the procedural ambient audio graph (strings/pulse/sparkle layers).
 const createAmbientSound = () => {
+  if (!allowsAmbientSound) return false;
   const AmbientAudioContext = window.AudioContext || window.webkitAudioContext;
   if (typeof AmbientAudioContext !== "function") {
     return false;
@@ -11329,8 +11351,12 @@ const ensureAmbient = async () => {
 };
 
 const playAmbient = async () => {
-  if (!(await ensureAmbient())) {
-    await stopAmbient();
+  if (!desiredSoundOn) return;
+  const request = ++ambientRequest;
+  const ready = await ensureAmbient();
+  if (request !== ambientRequest || !desiredSoundOn) return;
+  if (!ready) {
+    setSoundUi(false);
     return;
   }
   try {
@@ -11353,6 +11379,7 @@ const playAmbient = async () => {
 };
 
 const stopAmbient = async () => {
+  ambientRequest++;
   ambientPlaying = false;
   desiredSoundOn = false;
   if (intensityRaf) {
@@ -11362,7 +11389,8 @@ const stopAmbient = async () => {
   setSoundUi(false);
   try {
     if (audioContext && ambientGain) {
-      ambientGain.gain.setTargetAtTime(0.0, audioContext.currentTime, 0.3);
+      ambientGain.gain.cancelScheduledValues(audioContext.currentTime);
+      ambientGain.gain.setValueAtTime(0, audioContext.currentTime);
     }
     if (audioContext?.state === "running") {
       await audioContext.suspend();
@@ -11373,11 +11401,15 @@ const stopAmbient = async () => {
 };
 
 const toggleSound = async () => {
-  if (ambientPlaying) {
+  if (desiredSoundOn) {
     await stopAmbient();
   } else {
+    desiredSoundOn = true;
     await playAmbient();
   }
+  try {
+    localStorage.setItem("cosmica:ambient-sound", desiredSoundOn ? "on" : "off");
+  } catch { /* Keep the current choice for this visit. */ }
 };
 
 if (soundToggle) {
@@ -11400,19 +11432,24 @@ const enforceSoundOffForMaps = () => {
 };
 
 const unlockAudioContext = async () => {
-  if (desiredSoundOn && !ambientPlaying) {
+  // Homepage interaction tones have their own engine; never start the legacy
+  // continuous soundtrack when its logo or other controls are clicked.
+  if (!allowsAmbientSound || !desiredSoundOn) return;
+  if (!ambientPlaying) {
     await playAmbient();
   } else if (!(await ensureAmbient())) {
-    desiredSoundOn = false;
     setSoundUi(false);
   }
 };
 
 enforceSoundOffForMaps();
 
-window.addEventListener("pointerdown", unlockAudioContext, { once: true });
-window.addEventListener("touchstart", unlockAudioContext, { once: true });
-window.addEventListener("keydown", unlockAudioContext, { once: true });
+window.addEventListener("pointerdown", unlockAudioContext, { passive: true });
+window.addEventListener("keydown", unlockAudioContext);
+window.addEventListener("pageshow", () => {
+  if (desiredSoundOn) void unlockAudioContext();
+});
+if (desiredSoundOn) void unlockAudioContext();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && desiredSoundOn) {
     unlockAudioContext();
@@ -11484,6 +11521,7 @@ if (speechText && speechBubble) {
               return;
             }
             mimiTypingArmed = true;
+            window.clearTimeout(typingTimer);
             speechText.textContent = "";
             speechBubble.classList.remove("speaking");
           }
@@ -11639,6 +11677,10 @@ const forceScrollToHomeTop = () => {
 };
 // Keep homepage refresh landing deterministic across browsers/devices.
 const stabilizeHomeEntryScroll = () => {
+  if (getNavigationEntryType() === "reload") {
+    forceScrollToHomeTop();
+    return;
+  }
   if (!isHomePagePath) {
     return;
   }
@@ -14476,171 +14518,6 @@ const setupWebVitalsReporting = () => {
 
 // Home-page motion/hover system for hero, cards, and premium-focused visual hooks.
 const setupHomeAltInteractivity = () => {
-  const homeBrand = document.querySelector(".nav .brand");
-  if (homeBrand && homeBrand.dataset.logoFxBound !== "1") {
-    homeBrand.dataset.logoFxBound = "1";
-    const homeBrandMark = homeBrand.querySelector(".brand-mark");
-    if (homeBrandMark) {
-      let brandBurstTimer = 0;
-      let spinRaf = 0;
-      let spinAngleDeg = 0;
-      let spinStartAngleDeg = 0;
-      let spinTargetAngleDeg = 0;
-      let spinStartTs = 0;
-      let spinPhase = "idle";
-      const LOGO_SPIN_DURATION_MS = 1900;
-      const LOGO_SPIN_EXTRA_ROTATIONS = 3;
-      let logoStopTimer = 0;
-      let tiltRaf = 0;
-      let tiltCurrentX = 0;
-      let tiltCurrentY = 0;
-      let tiltTargetX = 0;
-      let tiltTargetY = 0;
-
-      const updateLogoSpin = () => {
-        homeBrandMark.style.setProperty("--brand-spin-angle", `${spinAngleDeg.toFixed(2)}deg`);
-      };
-
-      const triggerBrandBurst = (durationMs = 500) => {
-        homeBrand.classList.remove("is-logo-burst");
-        void homeBrand.offsetWidth;
-        homeBrand.classList.add("is-logo-burst");
-        window.clearTimeout(brandBurstTimer);
-        brandBurstTimer = window.setTimeout(() => {
-          homeBrand.classList.remove("is-logo-burst");
-        }, durationMs);
-      };
-
-      const finishLogoSpinStop = () => {
-        spinPhase = "idle";
-        spinAngleDeg = spinTargetAngleDeg;
-        updateLogoSpin();
-        homeBrand.classList.remove("is-logo-spinning");
-        homeBrand.classList.add("is-logo-stop");
-        window.clearTimeout(logoStopTimer);
-        logoStopTimer = window.setTimeout(() => {
-          homeBrand.classList.remove("is-logo-stop");
-          if (!prefersReducedMotion) {
-            homeBrand.classList.add("is-logo-breathing");
-          }
-        }, 180);
-        if (spinRaf) {
-          window.cancelAnimationFrame(spinRaf);
-          spinRaf = 0;
-        }
-      };
-
-      const animateLogoSpin = (ts) => {
-        spinRaf = 0;
-        if (spinPhase !== "spinning") {
-          return;
-        }
-        const elapsedMs = Math.max(0, ts - spinStartTs);
-        const progress = Math.max(0, Math.min(1, elapsedMs / LOGO_SPIN_DURATION_MS));
-        // Fast at the start, smooth and slow near the end.
-        const eased = 1 - Math.pow(1 - progress, 4);
-        spinAngleDeg = spinStartAngleDeg + (spinTargetAngleDeg - spinStartAngleDeg) * eased;
-        updateLogoSpin();
-        if (progress >= 1) {
-          finishLogoSpinStop();
-          return;
-        }
-        spinRaf = window.requestAnimationFrame(animateLogoSpin);
-      };
-
-      const triggerLogoSpin = (_intensity = 1) => {
-        if (prefersReducedMotion) {
-          triggerBrandBurst(280);
-          return;
-        }
-        spinStartAngleDeg = spinAngleDeg;
-        spinTargetAngleDeg =
-          Math.ceil(spinStartAngleDeg / 360) * 360 + LOGO_SPIN_EXTRA_ROTATIONS * 360;
-        if (Math.abs(spinTargetAngleDeg - spinStartAngleDeg) < 0.2) {
-          spinTargetAngleDeg += 360;
-        }
-        spinStartTs = performance.now();
-        spinPhase = "spinning";
-        homeBrand.classList.add("is-logo-spinning");
-        homeBrand.classList.remove("is-logo-stop");
-        homeBrand.classList.remove("is-logo-breathing");
-        if (spinRaf) {
-          window.cancelAnimationFrame(spinRaf);
-        }
-        spinRaf = window.requestAnimationFrame(animateLogoSpin);
-      };
-
-      const applyBrandTilt = () => {
-        tiltRaf = 0;
-        tiltCurrentX += (tiltTargetX - tiltCurrentX) * 0.22;
-        tiltCurrentY += (tiltTargetY - tiltCurrentY) * 0.22;
-        homeBrandMark.style.setProperty("--brand-tilt-x", `${tiltCurrentY.toFixed(2)}deg`);
-        homeBrandMark.style.setProperty("--brand-tilt-y", `${tiltCurrentX.toFixed(2)}deg`);
-        if (
-          Math.abs(tiltTargetX - tiltCurrentX) > 0.08 ||
-          Math.abs(tiltTargetY - tiltCurrentY) > 0.08
-        ) {
-          tiltRaf = window.requestAnimationFrame(applyBrandTilt);
-        }
-      };
-
-      const queueBrandTilt = () => {
-        if (!tiltRaf) {
-          tiltRaf = window.requestAnimationFrame(applyBrandTilt);
-        }
-      };
-
-      const setBrandTiltFromPointer = (event) => {
-        const rect = homeBrand.getBoundingClientRect();
-        if (!rect.width || !rect.height) {
-          return;
-        }
-        const px = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        const py = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-        tiltTargetX = Math.max(-11, Math.min(11, px * 8));
-        tiltTargetY = Math.max(-10, Math.min(10, -py * 7));
-        queueBrandTilt();
-      };
-
-      homeBrand.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "mouse") {
-          return;
-        }
-        homeBrand.classList.add("is-logo-active");
-        setBrandTiltFromPointer(event);
-        triggerLogoSpin(0.8);
-      });
-      homeBrand.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse") {
-          return;
-        }
-        setBrandTiltFromPointer(event);
-      });
-      homeBrand.addEventListener("pointerleave", () => {
-        homeBrand.classList.remove("is-logo-active");
-        tiltTargetX = 0;
-        tiltTargetY = 0;
-        queueBrandTilt();
-      });
-      homeBrand.addEventListener("pointerdown", (event) => {
-        if (event.pointerType === "mouse" && event.button !== 0) {
-          return;
-        }
-        triggerBrandBurst(620);
-        triggerLogoSpin(1.2);
-      });
-      homeBrand.addEventListener("click", () => {
-        triggerLogoSpin(1.1);
-      });
-
-      if (!shouldUseLiteInteractiveEffects) {
-        window.setTimeout(() => {
-          triggerLogoSpin(0.95);
-        }, 320);
-      }
-    }
-  }
-
   if (!document.body.classList.contains("home-alt-luxe")) {
     return;
   }

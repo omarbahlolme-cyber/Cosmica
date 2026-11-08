@@ -1,0 +1,130 @@
+/* Homepage glass is the shared shell finish; page controls stay native. */
+body.legal-page header.nav {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "brand links controls" !important;
+  grid-template-rows: auto;
+  column-gap: 12px;
+}
+body.legal-page header.nav .nav-links {
+  margin-left: 0 !important;
+  justify-self: center;
+  justify-content: center;
+}
+body.legal-page header.nav .nav-controls { justify-self: end; }
+@media (max-width: 640px) {
+  body.legal-page header.nav .brand { gap: 6px; }
+  body.legal-page header.nav .brand-mark { width: 28px; height: 28px; }
+  body.legal-page header.nav .brand-title { font-size: 14px; letter-spacing: .08em; }
+}
+@media (max-width: 360px) {
+  body.legal-page header.nav .brand-title { font-size: 12px; }
+}
+body header.nav .brand { gap: 12px; }
+body header.nav .brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b5a5fb'%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3Cellipse cx='20' cy='20' rx='19' ry='7' transform='rotate(-38 20 20)'/%3E%3Ccircle cx='32' cy='10' r='2.2' fill='%23b5a5fb' stroke='none'/%3E%3C/svg%3E");
+  font-size: 0;
+  box-shadow: none;
+  text-shadow: none;
+  animation: none;
+  transform: none;
+}
+body header.nav .brand-mark::before,
+body header.nav .brand-mark::after { content: none; }
+body :is(header.nav, header.studio-header) :is(.brand-mark, .brand-symbol, .ux-brand-symbol) {
+  transform: none !important;
+  rotate: none !important;
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  will-change: auto;
+}
+body :is(header.nav, header.studio-header) .brand-symbol { width: 40px; height: 40px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b5a5fb'%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3Cellipse cx='20' cy='20' rx='19' ry='7' transform='rotate(-38 20 20)'/%3E%3Ccircle cx='32' cy='10' r='2.2' fill='%23b5a5fb' stroke='none'/%3E%3C/svg%3E"); }
+body :is(header.nav, header.studio-header) .brand-symbol::before,
+body :is(header.nav, header.studio-header) .brand-symbol::after { content: none; }
+body :is(header.nav, header.studio-header) .brand-symbol > span { display: none; }
+body header.nav .brand-title {
+  color: #f1f0eb;
+  font: 600 22px/1.2 "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+body header.nav .brand-sub { display: none; }
+
+body:is(.world-page, .universe-page, .flight-page, .studio-page) header.nav,
+body.studio-page .studio-header {
+  background: linear-gradient(180deg, #d9f1ff0d, transparent 55%), #172b3852;
+  backdrop-filter: blur(22px) saturate(105%);
+  -webkit-backdrop-filter: blur(22px) saturate(105%);
+  border-color: #b3d9ec14;
+  border-radius: 0 0 18px 18px;
+  box-shadow: inset 0 1px 0 #d9efff1a;
+}
+
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px max(24px, calc((100vw - 1196px) / 2));
+  border: 0;
+  border-top: 1px solid #b3d9ec14;
+  border-radius: 18px 18px 0 0;
+  background: #172b3808;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  box-shadow: inset 0 1px 0 #d9efff1a;
+  color: #9b9eac;
+  font: 12px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 22px;
+  min-width: 0;
+  width: 100%;
+  justify-self: stretch;
+}
+
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-right-text { margin: 0; font-size: 12px; opacity: .85; }
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-legal-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #68e1ff;
+  font: inherit;
+  text-decoration: none;
+}
+body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-legal-links :is(a, button):is(:hover, :focus-visible) { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer { grid-template-columns: 1fr; padding-inline: 18px; }
+  body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-inline-links { grid-column: 1; justify-content: flex-start; }
+  body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-right-text { width: 100%; text-align: left; }
+  body:is(.world-page, .universe-page, .flight-page, .studio-page) footer.footer .footer-legal-links { justify-content: flex-start; }
+  body.universe-page footer.footer { padding-bottom: calc(12px + var(--home-bottom-height, 78px) + env(safe-area-inset-bottom, 0px)); }
+}

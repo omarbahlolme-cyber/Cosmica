@@ -135,9 +135,8 @@
   let motionEnabled = !reducedMotion.matches;
   let menuOpen = false;
   let announcementTimer;
-  let soundEnabled = false;
+  let soundEnabled = true;
   let audioContext;
-  let lastSoundAt = 0;
   let menuOpener = null;
   const searchScope = "all";
   let catalogAnimation = null;
@@ -184,67 +183,127 @@
     clearTimeout(announcementTimer);
     announcementTimer = setTimeout(() => { target.hidden = true; }, 4500);
   };
+  let typingClickBuffer;
+  const navigationCueBuffers = new Map();
   const playSound = (kind = "select") => {
     if (!soundEnabled || !audioContext || document.hidden) return;
-    if (performance.now() - lastSoundAt < 100) return;
-    lastSoundAt = performance.now();
     try {
-      if (audioContext.state === "suspended") void audioContext.resume().catch(() => {});
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const start = audioContext.currentTime;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(kind === "hover" ? 960 : 520, start);
-      oscillator.frequency.exponentialRampToValueAtTime(440, start + 0.09);
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(kind === "hover" ? 0.009 : 0.025, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start(start);
-      oscillator.stop(start + 0.14);
+      if (audioContext.state === "suspended" || audioContext.state === "interrupted") void audioContext.resume().catch(() => {});
+      if (kind === "typing" || kind === "deleting") {
+        if (!typingClickBuffer) {
+          typingClickBuffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * 0.018), audioContext.sampleRate);
+          const samples = typingClickBuffer.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) {
+            const time = i / audioContext.sampleRate;
+            const attack = Math.min(1, time / 0.0004);
+            const impact = Math.sin(2 * Math.PI * 1450 * time) * Math.exp(-time * 800);
+            const clack = Math.sin(2 * Math.PI * 2800 * time) * Math.exp(-time * 1200) * 0.2;
+            const tail = Math.max(0, 1 - time / 0.018);
+            samples[i] = (impact + clack) * attack * tail;
+          }
+        }
+        const key = audioContext.createBufferSource();
+        const level = audioContext.createGain();
+        key.buffer = typingClickBuffer;
+        key.playbackRate.value = kind === "deleting" ? 0.85 : 1;
+        level.gain.value = kind === "deleting" ? 0.055 : 0.07;
+        key.connect(level);
+        level.connect(audioContext.destination);
+        key.onended = () => { key.disconnect(); level.disconnect(); };
+        key.start();
+        return;
+      }
+      // Short, glassy console cues: discrete harmonic steps with a crisp
+      // electronic transient, rather than bass drones or sweeping whistles.
+      const cues = {
+        hover: [[880, 1320], 0.065, 0.026],
+        galaxy: [[330, 660, 990], 0.17, 0.045],
+        subject: [[440, 880, 1320], 0.12, 0.034],
+        open: [[440, 660, 880], 0.20, 0.043],
+        close: [[880, 660, 440], 0.14, 0.032],
+        select: [[330, 495, 660, 990], 0.27, 0.060],
+      };
+      const cueKind = cues[kind] ? kind : "select";
+      const [notes, duration, volume] = cues[cueKind];
+      const cacheKey = cueKind + ":" + audioContext.sampleRate;
+      let buffer = navigationCueBuffers.get(cacheKey);
+      if (!buffer) {
+        buffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * duration), audioContext.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+          const time = i / audioContext.sampleRate;
+          let value = 0;
+          notes.forEach((frequency, index) => {
+            const t = time - index * (cueKind === "hover" ? 0.004 : 0.018);
+            if (t < 0) return;
+            const attack = Math.min(1, t / 0.003);
+            const decay = Math.exp(-t * (cueKind === "hover" ? 85 : 24));
+            const phase = 2 * Math.PI * frequency * t;
+            const shimmer = Math.sin(phase * 2.01) * 0.65 * Math.exp(-t * 65);
+            value += Math.sin(phase + shimmer) * attack * decay / notes.length;
+          });
+          const endFade = Math.min(1, (duration - time) / 0.025);
+          samples[i] = value * endFade;
+        }
+        navigationCueBuffers.set(cacheKey, buffer);
+      }
+      const source = audioContext.createBufferSource();
+      const level = audioContext.createGain();
+      source.buffer = buffer;
+      level.gain.value = volume * 2;
+      source.connect(level);
+      level.connect(audioContext.destination);
+      source.onended = () => { source.disconnect(); level.disconnect(); };
+      source.start();
     } catch { /* Optional sound never blocks navigation. */ }
   };
-  const syncSound = () => {
-    $("uxSound")?.setAttribute("aria-pressed", String(soundEnabled));
-    $("uxSound")?.setAttribute("aria-label", soundEnabled ? "Turn sound off" : "Turn sound on");
-    $("uxSound")?.classList.toggle("is-sounding", soundEnabled);
-    if ($("homeSoundLabel")) $("homeSoundLabel").textContent = soundEnabled ? "Sound on" : "Sound off";
-  };
-  $("uxSound")?.addEventListener("click", async () => {
-    if (soundEnabled) {
-      soundEnabled = false;
-      if (audioContext) {
-        const previous = audioContext;
-        audioContext = null;
-        void previous.close().catch(() => {});
-      }
-      syncSound();
-      return;
-    }
+  const startSound = () => {
+    if (!soundEnabled || document.hidden) return;
     try {
       const AudioEngine = window.AudioContext || window.webkitAudioContext;
-      if (typeof AudioEngine !== "function") throw new Error("Audio unavailable");
-      audioContext = new AudioEngine();
-      if (audioContext.state === "suspended") await audioContext.resume();
-      soundEnabled = true;
-      syncSound();
-      playSound();
-    } catch {
-      soundEnabled = false;
-      if (audioContext) {
-        const previous = audioContext;
-        audioContext = null;
-        void previous.close().catch(() => {});
+      if (typeof AudioEngine !== "function") { soundEnabled = false; return; }
+      if (!audioContext || audioContext.state === "closed") {
+        audioContext = new AudioEngine();
       }
-      syncSound();
-      announce("Sound is unavailable in this browser.");
-    }
-  });
+      // A suspended context can be resumed by the first trusted interaction.
+      // Do not await it: autoplay restrictions must never hold up the interface.
+      if (audioContext.state === "suspended" || audioContext.state === "interrupted") void audioContext.resume().catch(() => {});
+    } catch { soundEnabled = false; }
+  };
+  document.addEventListener("pointerdown", startSound, { passive: true });
+  document.addEventListener("keydown", startSound);
+  document.addEventListener("pointermove", startSound, { passive: true });
+  window.addEventListener("focus", startSound);
   document.addEventListener("visibilitychange", () => {
-    if (!audioContext || !soundEnabled) return;
-    if (document.hidden) void audioContext.suspend().catch(() => {});
-    else void audioContext.resume().catch(() => {});
+    if (document.hidden) void audioContext?.suspend().catch(() => {});
+    else startSound();
+  });
+  window.addEventListener("pagehide", () => {
+    const previous = audioContext;
+    audioContext = null;
+    if (previous) void previous.close().catch(() => {});
+  });
+  window.addEventListener("pageshow", startSound);
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
+    if (document.body.classList.contains("account-dropdown-lock") && !event.target.closest?.(".account-dropdown, .account-slot")) return;
+    if (event.target.closest?.("input[type='search'], [role='searchbox'], .home-filter, .ux-search-field")) return;
+    const control = event.target.closest?.(".ux-world-card, button, a[href], input, select, textarea, summary, [role='button']");
+    if (control?.matches(".ux-search-trigger")) return;
+    if (!control || control.closest(".ux-brand, [data-universe-home]") || control.matches("#homeMenuBackdrop, :disabled, [aria-disabled='true']") || control.contains(event.relatedTarget)) return;
+    const subject = control.closest(".ux-world-card");
+    if (subject?.contains(event.relatedTarget)) return;
+    const destination = subject || control.closest(".cs-galaxy-button, [data-galaxy]");
+    if (!destination) return;
+    startSound();
+    playSound(subject ? "subject" : "galaxy");
+  });
+  document.addEventListener("input", (event) => {
+    if (!event.target.matches?.("#uxSearchInput, #uxWorldFilter") || event.isComposing) return;
+    const deleting = event.inputType?.startsWith("delete");
+    if (!deleting && (event.inputType !== "insertText" || !event.data)) return;
+    startSound();
+    playSound(deleting ? "deleting" : "typing");
   });
 
   const menuTriggers = [...document.querySelectorAll("[data-toggle-subjects]")];
@@ -253,6 +312,7 @@
     return trigger.getClientRects().length && bounds.bottom > 0 && bounds.top < innerHeight;
   }) || $("homeHeroLink") || menuTriggers.find((trigger) => trigger.getClientRects().length);
   const syncMenu = (open, restoreFocus = false) => {
+    if (menuOpen !== Boolean(open) && document.body.dataset.universeReady === "true") playSound(open ? "open" : "close");
     menuOpen = Boolean(open);
     $("uxListView").hidden = !menuOpen;
     menuTriggers.forEach((trigger) => {
@@ -271,7 +331,14 @@
     const list = $("flightGalaxyItems");
     const selected = list.querySelector("[aria-current='page']") || list.querySelector("button");
     selected?.focus({ preventScroll: true });
-    selected?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // Scroll only the menu: scrollIntoView can also move the locked page.
+    const panel = $("uxListView");
+    if (selected) {
+      const itemBounds = selected.getBoundingClientRect();
+      const panelBounds = panel.getBoundingClientRect();
+      if (itemBounds.bottom > panelBounds.bottom) panel.scrollTop += itemBounds.bottom - panelBounds.bottom;
+      else if (itemBounds.top < panelBounds.top) panel.scrollTop -= panelBounds.top - itemBounds.top;
+    }
   };
   const openGalaxyMenu = (opener = document.activeElement) => {
     menuOpener = opener instanceof HTMLElement && opener !== document.body ? opener : visibleMenuTrigger();
@@ -316,18 +383,28 @@
     const needsFocus = $("uxListView").contains(document.activeElement);
     syncMenu(false, needsFocus);
   });
+  let menuOutsidePress = null;
+  const outsideGalaxyMenu = (event) => menuOpen && !$("uxListView").contains(event.target) && !menuTriggers.some((trigger) => trigger.contains(event.target)) && !event.target.closest?.("dialog[open], .account-slot, .account-dropdown, .cookie-notice");
   document.addEventListener("pointerdown", (event) => {
     // Dismissing the separate cookie notice should keep the galaxy index open.
     if (event.target.closest?.(".cookie-notice")) return;
-    if (menuOpen && !$("uxListView").contains(event.target) && !menuTriggers.some((trigger) => trigger.contains(event.target))) syncMenu(false);
-  });
+    menuOutsidePress = outsideGalaxyMenu(event) && event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+    if (outsideGalaxyMenu(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener("click", (event) => {
+    if (!outsideGalaxyMenu(event)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (menuOutsidePress && Math.hypot(event.clientX - menuOutsidePress.x, event.clientY - menuOutsidePress.y) <= 8) syncMenu(false, true);
+    menuOutsidePress = null;
+  }, true);
+  document.addEventListener("pointercancel", () => { menuOutsidePress = null; });
 
   const previewCategory = (id) => {
     sceneEngine?.previewGalaxy?.(id);
     $("flightGalaxyItems").querySelectorAll("[data-galaxy]").forEach((button) => {
       button.classList.toggle("is-previewed", Boolean(id) && button.dataset.galaxy === id);
     });
-    if (id) playSound("hover");
   };
   const previewSubject = (galaxyId, index) => {
     if (currentGalaxy === galaxyId) sceneEngine?.previewWorld?.(index);
@@ -349,7 +426,7 @@
     const list = $("flightGalaxyItems");
     list.replaceChildren();
     const entries = [
-      ["", { name: "All galaxies", symbol: "✦", color: "#cab9ff", worlds: [], detail: "Galaxy map" }],
+      ["", { name: "All", symbol: "✦", color: "#cab9ff", worlds: [], detail: "Galaxy map" }],
       ...Object.entries(galaxies),
     ];
     entries.forEach(([id, galaxy]) => {
@@ -360,9 +437,13 @@
       button.style.setProperty("--category-color", galaxy.color);
       const available = galaxy.worlds.filter((world) => world[3]).length;
       const copy = node("span", "home-category-copy");
-      const detail = galaxy.detail || (available ? id === "languages" ? "12 language courses" : "Mathematics studio" : "Unavailable");
-      copy.append(node("strong", "", galaxy.name), node("small", "", detail));
-      const categoryIcon = node("span", "home-category-icon ux-list-symbol", galaxy.symbol);
+      const detail = galaxy.detail || (available ? id === "languages" ? "12 language courses" : "Mathematics studio" : "");
+      copy.append(node("strong", "", galaxy.name));
+      if (detail) copy.append(node("small", "", detail));
+      const categoryIcon = node("span", "home-category-icon ux-list-symbol");
+      const subjectIcon = window.CosmicaRenderer?.createSubjectIcon?.(id || "all");
+      if (subjectIcon) categoryIcon.append(subjectIcon);
+      else categoryIcon.textContent = galaxy.symbol;
       categoryIcon.setAttribute("aria-hidden", "true");
       button.append(categoryIcon, copy);
       if (available) {
@@ -395,7 +476,7 @@
     );
     const grid = $("uxWorldGrid");
     grid.replaceChildren();
-    $("uxWorldCount").textContent = matches.length + (matches.length === 1 ? " subject" : " subjects") + (filter ? " found" : "");
+
     matches.forEach(({ world, index, galaxyId, galaxy }) => {
       const [name, subtitle, glyph, url, language] = world;
       const article = node("article", "ux-world-card");
@@ -409,9 +490,24 @@
         link.href = url;
       }
       const art = node("span", "ux-world-art");
-      const orb = node("span", "ux-world-orb", glyph);
-      orb.setAttribute("aria-hidden", "true");
-      art.append(orb);
+      const illustration = window.CosmicaRenderer?.createSubjectCardArt?.(galaxyId, name, glyph, index);
+      if (illustration) {
+        art.append(illustration);
+        if (galaxyId === "languages") {
+          const movingScene = illustration.cloneNode(false);
+          movingScene.removeAttribute("data-illustration");
+          movingScene.append(illustration.querySelector("defs"), illustration.querySelector(".subject-card-object"));
+          const motion = node("span", "language-card-motion");
+          motion.setAttribute("aria-hidden", "true");
+          motion.append(movingScene);
+          art.append(motion);
+        }
+      }
+      else {
+        const orb = node("span", "ux-world-orb", glyph);
+        orb.setAttribute("aria-hidden", "true");
+        art.append(orb);
+      }
       const copy = node("div", "home-world-copy");
       if (!currentGalaxy) copy.append(node("span", "home-card-category", galaxy.name));
       const sub = node("p", "home-world-description", subtitle);
@@ -585,7 +681,7 @@
       }
       $("homeHeroLink").replaceChildren(node("span", "", galaxy ? "See subjects" : "All galaxies"), icon("arrow"));
     }
-    $("uxGalaxyTitle").textContent = galaxy ? currentGalaxy === "languages" ? "Language courses" : "Subjects" : "Start learning";
+    $("uxGalaxyTitle").textContent = galaxy ? "Subjects" : "Start learning";
     $("uxBreadcrumb").textContent = galaxy ? galaxy.name : "All galaxies";
     if ($("homeMobileCategory")) $("homeMobileCategory").textContent = galaxy ? galaxy.name : "Galaxies";
     if ($("homeGalaxySwitch")) $("homeGalaxySwitch").hidden = !galaxy;
@@ -602,19 +698,8 @@
     syncCategoryButtons();
   };
   const focusCatalog = () => {
-    if (!currentGalaxy) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      $("homeTitle")?.focus({ preventScroll: true });
-      return;
-    }
-    const heading = $("uxGalaxyTitle");
-    const bounds = heading.getBoundingClientRect();
-    if (mobileLayout.matches) {
-      $("uxGalaxyView").scrollIntoView({ block: "start", behavior: "instant" });
-    } else if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-      heading.scrollIntoView({ block: "nearest", behavior: "instant" });
-    }
-    heading.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    $("homeTitle")?.focus({ preventScroll: true });
   };
   const applyCategory = (id, pushRoute, moveFocus, snapshot = null) => {
     const travel = moveFocus && id !== currentGalaxy ? captureGalaxyTravel(id || currentGalaxy) : null;
@@ -623,7 +708,10 @@
     scrollSaveTimer = null;
     catalogAnimation?.cancel();
     if (pushRoute) rememberBrowsingState();
-    const destination = snapshot || (pushRoute ? browsingPlaces.get(id) : null);
+    const savedDestination = snapshot || (pushRoute ? browsingPlaces.get(id) : null);
+    const destination = pushRoute && id && savedDestination
+      ? { ...savedDestination, scrollY: 0 }
+      : savedDestination;
     const revision = ++routeRevision;
     restoringHistory = Boolean(destination);
     currentGalaxy = id;
@@ -636,7 +724,7 @@
     if (pushRoute) updateRoute(id);
     else handledHistoryHref = location.href;
     if (destination) {
-      if (moveFocus) (currentGalaxy ? $("uxGalaxyTitle") : $("homeTitle"))?.focus({ preventScroll: true });
+      if (moveFocus) $("homeTitle")?.focus({ preventScroll: true });
       window.scrollTo({ top: destination.scrollY, behavior: "instant" });
       requestAnimationFrame(() => {
         if (revision !== routeRevision) return;
@@ -685,9 +773,10 @@
       clearCatalogFilter();
     }
   });
-  const readRoute = (focus = false, restore = true) => {
+  const readRoute = (focus = false, restore = true, resetScroll = false) => {
     const id = routeCategory();
-    const snapshot = restore ? savedBrowsingState() : null;
+    const saved = restore ? savedBrowsingState() : null;
+    const snapshot = saved && resetScroll ? { ...saved, scrollY: 0 } : saved;
     if (id) enterGalaxy(id, false, focus, snapshot);
     else returnToUniverse(false, focus, snapshot);
   };
@@ -810,11 +899,11 @@
     });
     results.sort((left, right) => right.rank - left.rank || left.order - right.order);
     results.forEach((result) => target.append(makeResult(result.name, result.detail, result.action, result.url, tokens)));
-    if ($("homeSearchCount")) $("homeSearchCount").textContent = results.length + (results.length === 1 ? " result" : " results");
     if ($("homeSearchReset")) $("homeSearchReset").hidden = !$("uxSearchInput").value;
     if (!target.children.length) target.append(node("p", "ux-empty", "No subjects found. Try a subject or language name."));
   };
   const dialogOpeners = new WeakMap();
+  const dialogActivation = new WeakMap();
   const openDialog = (id, opener = document.activeElement, initialQuery = "") => {
     const dialog = $(id);
     if (!dialog || dialog.open) return;
@@ -823,22 +912,72 @@
       renderSearch();
     }
     dialogOpeners.set(dialog, opener);
+    dialogActivation.set(dialog, {
+      time: performance.now(),
+      bounds: opener instanceof HTMLElement ? opener.getBoundingClientRect() : null,
+    });
     dialog.showModal();
+    playSound("open");
     if (id === "uxSearchDialog") $("uxSearchInput").focus();
+  };
+  const dismissDialog = (dialog) => {
+    const opener = dialogOpeners.get(dialog);
+    dialog.close();
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   };
   document.querySelectorAll("[data-open-dialog]").forEach((button) =>
     button.addEventListener("click", () => openDialog(button.dataset.openDialog, button))
   );
   document.querySelectorAll(".ux-dialog").forEach((dialog) => {
-    dialog.querySelectorAll("[data-close]").forEach((button) =>
-      button.addEventListener("click", () => dialog.close())
-    );
+    let outsidePress = null;
+    let outsideReleased = false;
+    const onBackdrop = (event) => {
+      if (event.target !== dialog) return false;
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    dialog.addEventListener("pointerdown", (event) => {
+      outsideReleased = false;
+      const activation = dialogActivation.get(dialog);
+      const bounds = activation?.bounds;
+      const repeatedOpeningPress = bounds && performance.now() - activation.time < 500 &&
+        event.clientX >= bounds.left && event.clientX <= bounds.right &&
+        event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+      if (repeatedOpeningPress) { outsidePress = null; return; }
+      outsidePress = event.isTrusted && event.button === 0 && onBackdrop(event)
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    });
+    dialog.addEventListener("pointerup", (event) => {
+      const press = outsidePress;
+      outsideReleased = Boolean(event.isTrusted && press?.id === event.pointerId && onBackdrop(event) && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 8);
+    });
+    // Keep the modal in place until click dispatch has chosen its target. Closing
+    // on pointerup lets the following click land on a galaxy underneath it.
     dialog.addEventListener("click", (event) => {
-      if (event.target !== dialog) return;
-      const bounds = dialog.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      const dismiss = outsideReleased && onBackdrop(event);
+      outsidePress = null;
+      outsideReleased = false;
+      if (!dismiss) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dismissDialog(dialog);
+    });
+    dialog.addEventListener("pointercancel", () => { outsidePress = null; outsideReleased = false; });
+    dialog.querySelectorAll("[data-close]").forEach((button) =>
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dismissDialog(dialog);
+      })
+    );
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      dismissDialog(dialog);
     });
     dialog.addEventListener("close", () => {
+      outsidePress = null;
+      outsideReleased = false;
+      playSound("close");
       const opener = dialogOpeners.get(dialog);
       const active = document.activeElement;
       // The native close event can arrive after the learner has focused another
@@ -879,7 +1018,7 @@
     enterGalaxy("languages");
   });
   document.addEventListener("keydown", (event) => {
-    if (event.isComposing) return;
+    if (event.isComposing || event.defaultPrevented) return;
     const editing = event.target instanceof HTMLElement &&
       (event.target.matches("input, textarea, select") || event.target.isContentEditable);
     if (event.key === "Escape") {
@@ -914,9 +1053,6 @@
   const resetCamera = () => sceneEngine?.reset?.();
   $("uxHomeCamera")?.addEventListener("click", resetCamera);
   const syncMotion = () => {
-    $("uxMotion")?.setAttribute("aria-pressed", String(motionEnabled));
-    $("uxMotion")?.setAttribute("aria-label", motionEnabled ? "Pause motion" : "Turn motion on");
-    if ($("homeMotionLabel")) $("homeMotionLabel").textContent = motionEnabled ? "Pause motion" : "Motion off";
     document.body.classList.toggle("motion-paused", !motionEnabled);
     if (!motionEnabled) {
       catalogAnimation?.cancel();
@@ -924,10 +1060,6 @@
     }
     sceneEngine?.setMotion(motionEnabled);
   };
-  $("uxMotion")?.addEventListener("click", () => {
-    motionEnabled = !motionEnabled;
-    syncMotion();
-  });
   reducedMotion.addEventListener("change", () => {
     motionEnabled = !reducedMotion.matches;
     syncMotion();
@@ -945,13 +1077,13 @@
     if ($("uxHomeCamera")) $("uxHomeCamera").hidden = true;
     if (recoverFocus) (currentGalaxy ? $("uxGalaxyTitle") : $("homeTitle"))?.focus({ preventScroll: true });
     if (!currentGalaxy) syncMenu(true);
-    announce("The animated view is unavailable. Choose a galaxy from the list.");
+    announce("The animated view could not load. Choose a galaxy from the list.");
   };
   space.addEventListener("cosmica:contextlost", () => useFallback("context-lost"));
   space.addEventListener("cosmica:renderer-unavailable", () => useFallback("renderer-unavailable"));
   renderCategories();
   syncMenu(false);
-  syncSound();
+  startSound();
   try {
     if (!window.CosmicaRenderer?.createCosmicScene) throw new Error("Renderer unavailable");
     sceneEngine = window.CosmicaRenderer.createCosmicScene({
@@ -973,13 +1105,18 @@
     useFallback(window.CosmicaRenderer?.createCosmicScene ? "initialization-failed" : "renderer-unavailable");
   }
   syncMotion();
-  readRoute(false);
+  // Refresh restores the destination directly; travel belongs to user navigation.
+  sceneEngine?.setMotion(false);
+  readRoute(false, true, performance.getEntriesByType("navigation")[0]?.type === "reload");
+  sceneEngine?.setMotion(motionEnabled);
   if (!sceneEngine && !currentGalaxy) syncMenu(true);
   const getState = () => ({
     mode: currentGalaxy ? "galaxy" : "universe",
     selectedWorld: null,
     transitioning: false,
     motionEnabled,
+    soundEnabled,
+    audioState: audioContext?.state || "unavailable",
     visible: Boolean(sceneEngine),
     contextLost: fallbackReason === "context-lost",
     galaxies: Object.keys(galaxies).length,
@@ -997,5 +1134,6 @@
     arrivalAnimating: galaxyTravelAnimation?.playState === "running",
   });
   window.cosmicaUniverse = { enterGalaxy, returnToUniverse, getState, resetCamera };
+  document.body.dataset.universeReady = "true";
 
 })();

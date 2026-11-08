@@ -33,12 +33,12 @@
       name="twitter:description"
       content="Browse nine galaxies and their subjects, with twelve language courses and an interactive mathematics studio."
     />
-    <link rel="preload" as="style" href="style.css?v=e980b20f1739" />
-    <link rel="stylesheet" href="style.css?v=e980b20f1739" />
+    <link rel="preload" as="style" href="style.css?v=a0fd818d3ea7" />
+    <link rel="stylesheet" href="style.css?v=a0fd818d3ea7" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Rajdhani:wght@400;600;700&family=Oxanium:wght@600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Rajdhani:wght@400;600;700&family=Oxanium:wght@600&display=optional"
       rel="stylesheet"
       data-sri-exempt="google-fonts-dynamic-css"
     />
@@ -147,13 +147,16 @@
       }
     </script>
 
-    <link rel="stylesheet" href="ui/universe.css?v=65fd0b346eab" />
-    <link rel="stylesheet" href="ui/observatory.css?v=5553a14e462d" />
-    <link rel="stylesheet" href="ui/navigation.css?v=5fadd54953f4" />
+    <link rel="stylesheet" href="ui/universe.css?v=ffac5661e709" />
+    <link rel="stylesheet" href="ui/observatory.css?v=17ecf2ecabc7" />
+    <link rel="stylesheet" href="ui/navigation.css?v=f55bee464995" />
     <meta property="og:image" content="https://www.cosmicalearn.com/og-image.svg" />
     <meta name="twitter:image" content="https://www.cosmicalearn.com/og-image.svg" />
-    <link rel="stylesheet" href="ui/flight-overlays.css?v=0b3776c4e920" />
-    <link rel="stylesheet" href="ui/language-chrome.css?v=6e35e8428164" />
+    <link rel="stylesheet" href="ui/flight-overlays.css?v=c6b4b122fb3a" />
+    <link rel="stylesheet" href="ui/language-chrome.css?v=c26cbed85286" />
+      <link rel="stylesheet" href="ui/button-effects.css?v=a0fd818d3ea7" />
+    <script src="ui/button-effects.js?v=a0fd818d3ea7" defer></script>
+    <link rel="stylesheet" href="ui/site-shell.css?v=a0fd818d3ea7" />
   </head>
   <body class="universe-page home-page galaxy-page">
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -167,10 +170,11 @@
     <header class="nav home-header">
       <a class="ux-brand" href="index.html" aria-label="Cosmica home" data-universe-home>
         <svg class="ux-brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="10" stroke="currentColor"/><ellipse cx="20" cy="20" rx="19" ry="7" transform="rotate(-38 20 20)" stroke="currentColor"/><circle cx="32" cy="10" r="2.2" fill="currentColor"/></svg>
-        <span class="ux-brand-name">cosmica<span class="home-brand-dot">.</span></span>
+        <span class="ux-brand-name">Cosmica<span class="home-brand-dot">.</span></span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation"><button class="ux-search-trigger" type="button" data-open-dialog="uxSearchDialog" aria-label="Search galaxies and subjects"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button></nav>
+      <nav class="nav-links" aria-label="Primary navigation"><button class="home-mimi-button" type="button" data-open-dialog="uxGuideDialog" aria-haspopup="dialog">Ask Mimi</button></nav>
       <div class="nav-controls">
+        <button class="ux-search-trigger" type="button" data-open-dialog="uxSearchDialog" aria-label="Search galaxies and subjects"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="account-slot account-slot-preload" aria-hidden="true"><button class="account-trigger" type="button" tabindex="-1"><span class="account-trigger-avatar" aria-hidden="true">G</span><span class="account-trigger-copy"><span class="account-trigger-label">Guest</span><span class="account-trigger-meta">Sign in</span></span><span class="account-trigger-caret" aria-hidden="true">&#9662;</span></button></div>
       </div>
     </header>
@@ -183,31 +187,32 @@
       </aside>
       <main id="main-content" tabindex="-1">
         <section class="home-hero" id="uxIntro" aria-labelledby="homeTitle">
-          <div class="home-hero-copy"><div class="home-breadcrumb" id="homeGalaxyBreadcrumb" hidden><button id="uxBack" type="button" hidden><span aria-hidden="true">&#8592;</span> All galaxies</button><span id="uxBreadcrumb">All subjects</span></div><p class="home-eyebrow" id="homeCategoryLabel">COSMICA / UNIVERSE</p><h1 id="homeTitle" tabindex="-1">Choose a subject</h1><p id="homeDescription">Browse languages, science, and more.</p><div class="home-preview-actions"><button id="homeHeroLink" class="home-primary" type="button" aria-controls="uxListView" aria-expanded="false">All galaxies<svg class="ux-icon" aria-hidden="true"><use href="#ux-list"/></svg></button><button class="home-switch-galaxy" id="homeGalaxySwitch" type="button" data-toggle-subjects aria-expanded="false" aria-controls="uxListView" hidden>Switch galaxy<svg class="ux-icon" aria-hidden="true"><use href="#ux-list"/></svg></button></div></div>
-          <div class="home-space-wrap"><div class="ux-space" id="uxSpace" aria-label="Browse galaxies"><div class="home-fallback-space" aria-hidden="true"><div class="home-fallback-galaxy"></div><span class="home-fallback-star"></span></div></div></div>
-          <div class="home-scene-controls" role="group" aria-label="Scene settings"><button id="uxMotion" type="button" aria-pressed="true" aria-label="Pause motion"><span class="home-motion-icon" aria-hidden="true">&#8545;</span><span id="homeMotionLabel">Pause motion</span></button><button id="uxSound" type="button" aria-pressed="false" aria-label="Turn sound on"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4zM16 10l5 5m0-5-5 5"/></svg><span id="homeSoundLabel">Sound off</span></button></div>
+          <div class="home-hero-copy"><div class="home-breadcrumb" id="homeGalaxyBreadcrumb" hidden><button id="uxBack" type="button" hidden><span aria-hidden="true">&#8592;</span> All galaxies</button><span id="uxBreadcrumb">All subjects</span></div><p class="home-eyebrow" id="homeCategoryLabel">COSMICA / UNIVERSE</p><h1 id="homeTitle" tabindex="-1">Choose a
+subject</h1><p id="homeDescription">Browse languages, science, and more.</p><div class="home-preview-actions"><button id="homeHeroLink" class="home-primary" type="button" aria-controls="uxListView" aria-expanded="false">All galaxies<svg class="ux-icon" aria-hidden="true"><use href="#ux-list"/></svg></button><button class="home-switch-galaxy" id="homeGalaxySwitch" type="button" data-toggle-subjects aria-expanded="false" aria-controls="uxListView" hidden>Switch galaxy<svg class="ux-icon" aria-hidden="true"><use href="#ux-list"/></svg></button></div></div>
+          <button class="home-mimi-guide" type="button" data-open-dialog="uxGuideDialog" aria-label="Ask Mimi"><span class="home-mimi-model" aria-hidden="true"><span class="alien mood-happy"><span class="alien-glow"></span><span class="alien-head"><span class="alien-antenna"></span><span class="alien-antenna right"></span><span class="alien-eye left"></span><span class="alien-eye right"></span><span class="alien-blush left"></span><span class="alien-blush right"></span><span class="alien-mouth"><svg viewBox="0 0 64 32"><path d="M10 10 C22 26 42 26 54 10"/></svg></span></span><span class="alien-body"><span class="alien-arm left"></span><span class="alien-arm right"></span></span><span class="alien-tail"></span></span></span><span class="home-mimi-name">Mimi</span></button>
+          <div class="home-space-wrap"><div class="ux-space" id="uxSpace" aria-label="Browse galaxies"><div class="home-fallback-space" aria-hidden="true"><span class="home-fallback-star"></span></div></div></div>
         </section>
         <section class="ux-galaxy-view home-catalog" id="uxGalaxyView" aria-labelledby="uxGalaxyTitle" hidden>
-          <div class="home-catalog-heading"><div><h2 id="uxGalaxyTitle" tabindex="-1">Start learning</h2></div><span class="home-catalog-count" id="uxWorldCount" role="status">13 available subjects</span></div>
+          <div class="home-catalog-heading"><div><h2 id="uxGalaxyTitle" tabindex="-1">Start learning</h2></div></div>
           <div class="ux-world-toolbar"><div class="home-filter"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><input type="search" id="uxWorldFilter" placeholder="Filter available courses" aria-label="Filter available courses" autocomplete="off" maxlength="120"/><button class="home-clear-filter" id="homeClearFilter" type="button" aria-label="Clear filter" hidden><span aria-hidden="true">&times;</span></button></div></div>
           <div class="ux-world-grid" id="uxWorldGrid"></div>
           <p class="ux-galaxy-note" id="uxGalaxyNote"></p>
         </section>
-        <noscript><section class="ux-noscript"><h2>Start learning</h2><p>Open a course directly.</p><a href="english-world.html">English</a><a href="world-french.html">French</a><a href="world-spanish.html">Spanish</a><a href="world-arabic.html">Arabic</a><a href="world-chinese.html">Chinese</a><a href="world-japanese.html">Japanese</a><a href="world-korean.html">Korean</a><a href="world-hindi.html">Hindi</a><a href="world-german.html">German</a><a href="world-portuguese.html">Brazilian Portuguese</a><a href="world-dutch.html">Dutch</a><a href="world-swedish.html">Swedish</a><a href="maths-lab.html">Mathematics studio</a></section></noscript>
-        <footer class="ux-footer"><span>&copy; Cosmica</span><div class="ux-footer-links"><button type="button" class="ux-text-button" data-open-dialog="uxInfoDialog">About</button><button type="button" class="ux-text-button" data-open-dialog="uxGuideDialog">Ask Mimi</button><button type="button" class="ux-text-button" data-open-dialog="uxFeedbackDialog">Feedback</button><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
+        <noscript><style>.home-page:not([data-universe-ready]) :is(.home-hero-copy,.home-catalog,.ux-footer,.home-mobile-nav){visibility:visible}.home-page:not([data-universe-ready]) .home-fallback-space{opacity:1}</style><section class="ux-noscript"><h2>Start learning</h2><p>Open a course directly.</p><a href="english-world.html">English</a><a href="world-french.html">French</a><a href="world-spanish.html">Spanish</a><a href="world-arabic.html">Arabic</a><a href="world-chinese.html">Chinese</a><a href="world-japanese.html">Japanese</a><a href="world-korean.html">Korean</a><a href="world-hindi.html">Hindi</a><a href="world-german.html">German</a><a href="world-portuguese.html">Brazilian Portuguese</a><a href="world-dutch.html">Dutch</a><a href="world-swedish.html">Swedish</a><a href="maths-lab.html">Mathematics studio</a></section></noscript>
+        <footer class="footer ux-footer"><span>Cosmica Academy</span><span class="footer-inline-links"><span class="footer-right-text">Explore, learn, and travel through words.</span><span class="footer-legal-links"><button type="button" class="ux-text-button" data-open-dialog="uxInfoDialog">About</button><span class="footer-divider" aria-hidden="true">|</span><button type="button" class="ux-text-button" data-open-dialog="uxFeedbackDialog">Feedback</button><span class="footer-divider" aria-hidden="true">|</span><a href="privacy.html">Privacy</a><span class="footer-divider" aria-hidden="true">|</span><a href="terms.html">Terms</a><span class="footer-divider" aria-hidden="true">|</span><a href="license.html">License</a></span></span></footer>
       </main>
     </div>
     <nav class="home-mobile-nav" id="homeMobileNav" aria-label="Browse Cosmica">
       <button id="homeMobileSubjects" type="button" data-toggle-subjects aria-expanded="false" aria-controls="uxListView"><svg class="ux-icon" aria-hidden="true"><use href="#ux-list"/></svg><span>Galaxies</span><small id="homeMobileCategory">Galaxies</small></button>
       <button type="button" data-open-dialog="uxSearchDialog"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><span>Search</span></button>
     </nav>
-    <dialog class="ux-dialog" id="uxSearchDialog" aria-labelledby="uxSearchTitle"><div class="ux-dialog-head"><h2 id="uxSearchTitle">Search subjects</h2><button class="ux-close" type="button" data-close aria-label="Close search">&times;</button></div><div class="ux-search-field"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><input id="uxSearchInput" type="search" placeholder="Search subjects and courses" aria-label="Search subjects and courses" autocomplete="off" maxlength="160"/><button class="home-search-reset" id="homeSearchReset" type="button" aria-label="Clear search" hidden><span aria-hidden="true">&times;</span></button></div><div class="home-search-scope" id="homeSearchScope" role="group" aria-label="Search in"><button type="button" data-search-scope="all" aria-pressed="true">All</button></div><p class="home-search-count" id="homeSearchCount" role="status"></p><div class="ux-search-results" id="uxSearchResults" aria-label="Search results"></div></dialog>
+    <dialog class="ux-dialog" id="uxSearchDialog" aria-labelledby="uxSearchTitle"><div class="ux-dialog-head"><h2 id="uxSearchTitle">Search subjects</h2><button class="ux-close" type="button" data-close aria-label="Close search">&times;</button></div><div class="ux-search-field"><svg class="ux-icon" aria-hidden="true"><use href="#ux-search"/></svg><input id="uxSearchInput" type="search" placeholder="Search subjects and courses" aria-label="Search subjects and courses" autocomplete="off" maxlength="160"/><button class="home-search-reset" id="homeSearchReset" type="button" aria-label="Clear search" hidden><span aria-hidden="true">&times;</span></button></div><div class="ux-search-results" id="uxSearchResults" aria-label="Search results"></div></dialog>
     <dialog class="ux-dialog" id="uxInfoDialog" aria-labelledby="uxInfoTitle"><div class="ux-dialog-head"><h2 id="uxInfoTitle">About Cosmica</h2><button class="ux-close" type="button" data-close aria-label="Close about Cosmica">&times;</button></div><div class="ux-dialog-content"><p>Choose a subject to open its courses.</p><ol class="home-info-steps"><li><strong>Choose a category.</strong><span>Find the area you want to learn about.</span></li><li><strong>Pick a subject.</strong><span>Open a language course or the mathematics studio.</span></li><li><strong>Start learning.</strong><span>Read, listen, practice, and explore at your own pace.</span></li></ol><p>Today, you can open 12 language courses and the interactive mathematics studio.</p><p>Your existing course progress stays with your account.</p></div></dialog>
     <dialog class="ux-dialog" id="uxGuideDialog" aria-labelledby="uxGuideTitle"><div class="ux-dialog-head"><h2 id="uxGuideTitle">Ask Mimi</h2><button class="ux-close" type="button" data-close aria-label="Close Mimi chat">&times;</button></div><div class="ux-dialog-content"><div class="speech" id="speechBubble" aria-live="polite"><span class="speech-text" id="speechText">Ask for a language explanation or an example. Check important answers against your course material.</span></div><div class="mimi-chat" id="mimiChat"><div class="chat-header"><span class="chat-title">Your language questions</span><span class="chat-status" id="chatStatus"><span class="chat-status-text">Ready</span></span></div><div class="chat-log" id="chatLog" aria-live="polite" aria-label="Mimi chat messages"></div><form class="chat-input" id="chatForm"><input id="chatInput" type="text" placeholder="What would you like help with?" autocomplete="off" maxlength="220" aria-label="Ask Mimi"/><button class="primary chat-send" type="submit">Send</button></form></div></div></dialog>
     <dialog class="ux-dialog" id="uxFeedbackDialog" aria-labelledby="uxFeedbackTitle"><div class="ux-dialog-head"><h2 id="uxFeedbackTitle">Share feedback</h2><button class="ux-close" type="button" data-close aria-label="Close feedback">&times;</button></div><div class="ux-dialog-content"><p>Tell us what helped, what felt confusing, or what you would like to learn next.</p><form class="join-actions" id="joinForm"><label for="joinName">Your name</label><input type="text" id="joinName" name="name" placeholder="Your name" aria-label="Your name" required autocomplete="name"/><label for="joinEmail">Email address</label><input type="email" id="joinEmail" name="email" placeholder="Email address" aria-label="Email address" required autocomplete="email"/><label for="joinFeedback">Your feedback</label><textarea id="joinFeedback" name="feedback" placeholder="Your feedback" aria-label="Your feedback" required></textarea><button class="primary" id="joinSubmit" type="submit">Send feedback</button></form><div class="join-status" id="joinStatus" aria-live="polite"></div></div></dialog>
     <div class="ux-announcement" id="uxAnnouncement" role="status" hidden></div>
-    <script src="app.js?v=e980b20f1739" defer></script>
-    <script src="ui/cosmic-scene.bundle.js?v=c803f44746f5" defer></script>
-    <script src="ui/universe.js?v=80d8b9f97466" defer></script>
+    <script src="app.js?v=a0fd818d3ea7" defer></script>
+    <script src="ui/cosmic-scene.bundle.js?v=e35c7e3ccc7a" defer></script>
+    <script src="ui/universe.js?v=4cf02281018a" defer></script>
   </body>
 </html>

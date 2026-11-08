@@ -14,6 +14,7 @@ state and blocked external requests. This is not a production audit.
   intact.
 - Dialog close buttons and footer actions have at least 44px touch targets. The
   homepage skip link keeps dark text on its light background when focused.
+  Phone footers include clearance so the fixed navigation cannot cover their links.
 - Delayed dialog-close events no longer steal focus from a control the visitor
   has just selected. Search/filter keyboard input keeps its intended destination.
 - Feedback fields retain visible labels, required states, and name/email
@@ -63,6 +64,30 @@ skip-link contrast, and footer touch targets.
   and about 60.9 scene updates/s. Heap changed from 4.76 to 4.82 MB over five
   navigation rounds without forced GC. Other checks ran concurrently, and these
   figures are local diagnostics rather than performance guarantees.
+
+## Refresh stability follow-up
+
+The homepage keeps a neutral space shell while route-specific copy and controls
+initialize, then reveals their correct state together. It no longer displays the
+temporary glowing fallback galaxy or its default overview copy before restoring
+a selected galaxy. The account placeholder stays hidden with its header space
+reserved. Homepage web fonts use optional display to avoid late text swaps.
+Startup route restoration temporarily settles scene travel; ordinary galaxy
+animation and subsequent navigation remain enabled. A no-JavaScript override
+keeps the original heading and direct course links available.
+
+Focused delayed-renderer tests passed at 390 and 1440px, including reload into
+Science, a correctly visible heading after readiness, stable account geometry,
+no startup travel, retained normal motion, and no-JavaScript course access.
+
+## Matching galaxy menu icons
+
+The All galaxies menu now uses compact SVG versions of the same nine subject
+contours and palettes that generate the galaxy artwork. Geometry is shared through
+`createSubjectIcon` in the existing subject-art module, not duplicated in the menu.
+If the renderer bundle is unavailable, the previous text symbols and complete
+menu navigation remain available. Phone and desktop checks confirmed all nine
+menu symbols match their corresponding galaxy and selection still opens a catalog.
 
 ## Limits
 

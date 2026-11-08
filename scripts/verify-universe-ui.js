@@ -88,10 +88,12 @@ async function newPage({ width = 390, height = 844, noWebGL = false, noCanvas = 
 async function open(page, route = "/") {
   await page.goto(preview.origin + route, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => ["svg", "fallback"].includes(window.cosmicaUniverse?.getState().renderer));
+  await page.waitForFunction(() => document.body.dataset.cookieNoticeBound === "1");
   const consent = page.locator(".cookie-notice button").first();
   if (await consent.isVisible()) {
     const menuWasOpen = (await readState(page)).menuOpen;
     await consent.click();
+    await consent.waitFor({ state: "detached" });
     if (menuWasOpen) assert.equal((await readState(page)).menuOpen, true, "Dismissing cookies keeps the fallback galaxy index open");
   }
 }
@@ -189,8 +191,8 @@ async function verifyServing() {
     const html = await response.text();
     const assets = [...html.matchAll(/(?:href|src)="(ui\/[^"?]+\?v=[^"]+)"/g)].map((match) => match[1]);
     assert.deepEqual(assets.map((asset) => asset.split("?")[0]).sort(), [
-      "ui/universe.css", "ui/observatory.css", "ui/navigation.css", "ui/flight-overlays.css", "ui/language-chrome.css", "ui/cosmic-scene.bundle.js", "ui/universe.js",
-    ].sort(), "Home must serve its seven explicit versioned UI entry assets");
+      "ui/universe.css", "ui/observatory.css", "ui/navigation.css", "ui/flight-overlays.css", "ui/language-chrome.css", "ui/cosmic-scene.bundle.js", "ui/universe.js", "ui/button-effects.css", "ui/button-effects.js", "ui/site-shell.css",
+    ].sort(), "Home must serve its ten explicit versioned UI entry assets");
     for (const asset of assets) {
       const served = await fetch(preview.origin + "/" + asset);
       assert.equal(served.status, 200, asset);
@@ -229,10 +231,11 @@ async function clearCatalogFilters(page) {
 }
 
 async function verifyRemovedHomeFeatures(page) {
+  assert.equal(await page.locator("#uxMotion, #uxSound, .home-scene-controls").count(), 0, "Homepage motion and sound controls stay removed");
   for (const selector of ["#uxListButton", "#homeMapHome", "#homeContinue", "#homeContinueWrap", ".home-map-coordinate", ".ux-save", "#uxSavedDialog", '[data-open-dialog="uxSavedDialog"]']) {
     assert.equal(await page.locator(selector).count(), 0, "Removed homepage feature must not return: " + selector);
   }
-  assert.equal((await page.locator("header .ux-search-trigger span").textContent()).trim(), "Search", "The header uses the compact Search label");
+  assert.equal((await page.locator("header .ux-search-trigger > span:not([aria-hidden])").textContent()).trim(), "Search", "The header uses the compact Search label");
 }
 
 async function selectCategory(page, id, keyboard = false) {
@@ -256,6 +259,22 @@ async function verifySharedDialogUsability() {
     const { page, context, errors } = await newPage({ width, height: 900 });
     try {
       await open(page);
+      for (const id of ["uxGuideDialog", "uxSearchDialog", "uxInfoDialog", "uxFeedbackDialog"]) {
+        const routeBeforeDialog = page.url();
+        await page.locator(`[data-open-dialog="${id}"]:visible`).first().dblclick();
+        assert.equal(await page.locator(`#${id}`).evaluate((dialog) => dialog.open), true, "A double opening click keeps the panel open: " + id);
+        await page.mouse.move(2, 450);
+        assert.equal(await page.locator(`#${id}`).evaluate((dialog) => dialog.open), true, "Pointer movement does not dismiss: " + id);
+        if (width === 1440) {
+          const behind = await page.locator('.cs-galaxy-button[data-category="engineering"]').boundingBox();
+          await page.mouse.click(behind.x + behind.width / 2, Math.max(110, Math.min(850, behind.y + behind.height / 2)));
+        } else await page.mouse.click(2, 450);
+        assert.equal(await page.locator(`#${id}`).evaluate((dialog) => dialog.open), false, "A separate outside press still dismisses: " + id);
+        assert.equal(page.url(), routeBeforeDialog, "Dismissing a panel cannot activate a galaxy behind it: " + id);
+      }
+      await page.locator(".account-trigger").first().dblclick();
+      assert.equal(await page.locator(".account-trigger").first().getAttribute("aria-expanded"), "true", "A double opening click keeps Profile open");
+      await page.locator(".account-close").click();
       const skip = page.locator(".skip-link");
       await skip.focus();
       assert.equal(await skip.evaluate((element) => getComputedStyle(element).color), "rgb(7, 16, 31)", "The focused skip link keeps readable dark text");
@@ -278,9 +297,15 @@ async function verifySharedDialogUsability() {
       assert.ok(closeBounds.width >= 44 && closeBounds.height >= 44, "Dialog dismissal has a 44px target");
       await closeFeedback.click();
       assert.equal(await feedback.evaluate((element) => element === document.activeElement), true, "Feedback dismissal restores its opener");
-      for (const target of await page.locator(".ux-footer-links a, .ux-footer-links button").evaluateAll((elements) => elements.map((element) => { const r = element.getBoundingClientRect(); return { width: r.width, height: r.height }; }))) {
+      for (const target of await page.locator(".footer-legal-links a, .footer-legal-links button").evaluateAll((elements) => elements.map((element) => { const r = element.getBoundingClientRect(); return { width: r.width, height: r.height }; }))) {
         assert.ok(target.width >= 44 && target.height >= 44, "Footer actions have usable touch targets");
       }
+      const lastFooterLink = page.locator(".footer-legal-links a, .footer-legal-links button").last();
+      await lastFooterLink.scrollIntoViewIfNeeded();
+      assert.equal(await lastFooterLink.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+      }), true, "The phone navigation bar does not cover the final footer action");
       await page.evaluate(() => scrollTo(0, 0));
       const trigger = page.locator(".account-trigger:visible").first();
       assert.equal(await trigger.getAttribute("aria-haspopup"), "dialog", "The account trigger identifies its dialog correctly");
@@ -295,6 +320,23 @@ async function verifySharedDialogUsability() {
       assert.equal(await trigger.getAttribute("aria-expanded"), "false");
       assert.equal(await trigger.evaluate((element) => element === document.activeElement), true, "Account dismissal restores its trigger");
       assert.equal(await page.locator(".account-trigger-bubble:visible").count(), 0, "Automatic promotional text does not cover navigation");
+      await trigger.click();
+      const brandBehindAccount = page.locator("header .ux-brand");
+      await brandBehindAccount.evaluate((brand) => {
+        brand.dataset.backgroundClicks = "0";
+        brand.addEventListener("click", () => { brand.dataset.backgroundClicks = String(Number(brand.dataset.backgroundClicks) + 1); });
+      });
+      const accountRoute = page.url();
+      await brandBehindAccount.click();
+      assert.equal(await account.isVisible(), false, "An outside click dismisses the account panel");
+      assert.equal(page.url(), accountRoute, "Account dismissal does not activate the background home link");
+      assert.equal(await brandBehindAccount.getAttribute("data-background-clicks"), "0");
+      await page.locator("#homeHeroLink").click();
+      await page.locator("#uxListView:not([hidden])").waitFor();
+      await brandBehindAccount.click();
+      assert.equal(await page.locator("#uxListView").isVisible(), false);
+      assert.equal(page.url(), accountRoute, "Galaxy menu dismissal does not activate the background home link");
+      assert.equal(await brandBehindAccount.getAttribute("data-background-clicks"), "0");
       await page.goto(preview.origin + "/english-world.html", { waitUntil: "domcontentloaded" });
       await page.locator(".account-trigger").waitFor();
       if (width === 320) {
@@ -312,8 +354,7 @@ async function verifySearch(page) {
   const trigger = await visibleControl(page, '[data-open-dialog="uxSearchDialog"]');
   await trigger.focus();
   await page.keyboard.press("/");
-  await page.locator('#homeSearchScope [data-search-scope="all"]').click();
-  assert.deepEqual(await page.locator("#homeSearchScope button").allTextContents(), ["All"], "Search keeps only All");
+  assert.equal(await page.locator("#homeSearchScope, #homeSearchCount").count(), 0, "Search omits scope and result count");
   assert.equal(await page.locator("#uxSearchResults .ux-search-result").count(), 45, "An empty search lists every subject, including unavailable subjects");
   assert.equal(await page.locator("#uxSearchResults").getByText("Browse subjects", { exact: true }).count(), 0, "Search does not list galaxy categories");
   await page.locator("#uxSearchInput").fill("French");
@@ -333,7 +374,6 @@ async function verifySearch(page) {
   assert.equal(await page.locator('#uxSearchResults a[href="maths-lab.html"]').count(), 1, "Searching a category name still finds its subjects");
   const scienceResults = await page.locator("#uxSearchResults .ux-search-result strong").allTextContents();
   assert.deepEqual([...scienceResults].sort(), ["Mathematics", "Physics", "Chemistry", "Biology", "Astronomy", "Computer Science", "Medical Science"].sort(), "Science matches subjects and their category metadata without adding a category result");
-  await page.locator('#homeSearchScope [data-search-scope="all"]').click();
   await page.locator("#homeSearchReset").click();
   assert.equal(await page.locator("#uxSearchInput").inputValue(), "", "Clear search empties the query");
   assert.ok(await page.locator("#uxSearchResults .ux-search-result").count() > 0);
@@ -441,16 +481,18 @@ async function assertGalaxyMap(page) {
   assert.deepEqual(Object.keys(scene.galaxyForms || {}).sort(), [...galaxyIds].sort(), "The scene records a subject symbol for every galaxy");
   assert.equal(new Set(Object.values(scene.galaxyForms)).size, 9, "Every galaxy has a distinct subject symbol");
   const clusters = await page.locator(".cs-subject-cluster").evaluateAll((elements) => elements.map((cluster) => ({
-    stars: Number(cluster.dataset.starCount),
+    style: cluster.dataset.artStyle,
     symbol: cluster.closest("svg").dataset.subjectSymbol,
-    paths: cluster.querySelectorAll("path").length,
+    faces: cluster.querySelectorAll(".cs-emblem-face").length,
+    depth: cluster.querySelectorAll(".cs-emblem-depth").length,
   })));
-  assert.equal(clusters.length, 9, "Every subject is drawn as a star cluster");
+  assert.equal(clusters.length, 9, "Every galaxy has a vector subject illustration");
   for (const cluster of clusters) {
-    assert.ok(cluster.stars >= 500, "The subject symbol contains a visible concentration of individual stars: " + cluster.symbol);
-    assert.equal(cluster.paths, 5, "Star particles stay batched into a small number of SVG paths");
+    assert.equal(cluster.style, "layered-vector", cluster.symbol);
+    assert.ok(cluster.faces >= 2, "Each symbol retains its subject contours");
+    assert.equal(cluster.faces, cluster.depth, "Every contour has a separate shaded edge");
   }
-  assert.equal(await page.locator(".cs-galaxy-art text, .cs-galaxy-art image").count(), 0, "Subject symbols are drawn from stars without text or bitmap overlays");
+  assert.equal(await page.locator(".cs-galaxy-art text, .cs-galaxy-art image").count(), 0, "Galaxy illustrations remain vector-only, with no text or bitmap overlays");
   const targets = await page.locator(".cs-galaxy-button[data-category]").evaluateAll((buttons) => buttons.map((button) => {
     const box = (element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -530,7 +572,7 @@ async function verifyGalaxySwitching() {
       await selectCategory(page, "languages");
       await waitState(page, { galaxyId: "languages" });
       assert.equal(await page.locator("#uxWorldFilter").inputValue(), "a", "Galaxy switching restores its query");
-      await page.waitForFunction((expected) => Math.abs(scrollY - expected) <= 3, languageScroll);
+      await page.waitForFunction(() => scrollY === 0);
       await page.goBack();
       await waitState(page, { galaxyId: "science" });
       await page.goForward();
@@ -561,7 +603,7 @@ async function verifyGalaxySwitching() {
       await waitState(page, { galaxyId: "languages", menuOpen: false });
       await page.waitForFunction(() => document.getElementById("uxWorldFilter").value === "a");
       assert.deepEqual(await page.locator("#uxWorldGrid a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href"))), languageLinks, "Explicit switching restores the previous course set");
-      await page.waitForFunction((expected) => Math.abs(scrollY - expected) <= 3, languageScroll);
+      await page.waitForFunction(() => scrollY === 0);
       await showCategoriesWithShortcut(page);
       await page.keyboard.press("Home");
       await page.keyboard.type("sci", { delay: 30 });
@@ -736,7 +778,7 @@ async function verifyFallback(options) {
     assert.equal(await page.locator("#uxGalaxyView").isVisible(), false);
     await verifySearch(page);
     await selectCategory(page, "languages", true);
-    assert.equal(await page.locator("#uxGalaxyTitle").evaluate((element) => element === document.activeElement), true, "Keyboard category selection focuses the subject heading");
+    assert.equal(await page.locator("#homeTitle").evaluate((element) => element === document.activeElement), true, "Keyboard category selection focuses the galaxy heading");
     await verifyLanguageList(page);
     await verifyRemovedHomeFeatures(page);
     await screenshot(page, options.name + "-languages");
@@ -764,7 +806,7 @@ async function verifySubjectViewport(viewport) {
     await page.waitForFunction(() => window.cosmicaUniverse.getState().renderedFrames > 0);
     await verifyOverview(page);
     await verifySceneControls(page);
-    assert.equal(await page.locator("#uxSound").getAttribute("aria-pressed"), "false");
+    assert.equal((await readState(page)).soundEnabled, true, "Ambient sound is enabled by default");
     await assertFits(page, "Home " + viewport.width);
     await screenshot(page, "home-" + viewport.width);
     await selectCategory(page, "languages", true);
@@ -860,9 +902,7 @@ async function verifyRestrictedCourse() {
   const { page, context, errors } = await newPage({ noWebGL: true, noStorage: true, noAudio: true });
   try {
     await open(page);
-    await page.locator("#uxSound").click();
-    assert.equal(await page.locator("#uxSound").getAttribute("aria-pressed"), "false");
-    assert.match(await page.locator("#uxAnnouncement").innerText(), /unavailable/i);
+    assert.equal((await readState(page)).soundEnabled, false, "Unavailable audio does not block homepage navigation");
     await selectCategory(page, "languages");
     await page.locator('#uxWorldGrid a[href="english-world.html"]').click();
     await page.waitForURL("**/english-world.html");
@@ -1002,13 +1042,13 @@ async function verifyMotionAndMeasurements() {
     });
     assert.equal(await page.locator("#uxWorldGrid .ux-world-card").count(), 1, "Filter remains responsive with animation running");
     await page.locator("#uxWorldFilter").fill("");
-    await page.locator("#uxMotion").click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await waitState(page, { motionEnabled: false, transitioning: false });
     await page.waitForTimeout(100);
     const pausedFrame = (await readState(page)).renderedFrames;
     await page.waitForTimeout(250);
     assert.equal((await readState(page)).renderedFrames, pausedFrame, "Paused scene must stop rendering continuously");
-    await page.locator("#uxMotion").click();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await waitState(page, { motionEnabled: true });
     await page.waitForFunction((before) => window.cosmicaUniverse.getState().renderedFrames > before, pausedFrame);
     await page.emulateMedia({ reducedMotion: "reduce" });

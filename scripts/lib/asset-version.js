@@ -5,6 +5,11 @@ const path = require("path");
 const ASSET_VERSION_INPUTS = [
   "frontend/app.js",
   "frontend/style.css",
+  "frontend/ui/site-shell.css",
+  "frontend/ui/language-experience.css",
+  "frontend/ui/language-experience.js",
+  "frontend/ui/button-effects.js",
+  "frontend/ui/button-effects.css",
   "frontend/maps/app-maps.js",
   "frontend/maps/style-maps.css",
 ];

@@ -1,5 +1,9 @@
 # Cosmica: transformation roadmap
 
+**Current visual trial, 8 November 2026:** review the user-requested shiny vector
+galaxy alternative with subject-card hover movement. This affects map presentation
+only and does not advance curriculum or backend milestones.
+
 **Established:** 25 October 2026. This roadmap implements the
 [product vision](./COSMICA_VISION.md) from the
 [inspected architecture](./ARCHITECTURE.md). It is a sequence of proposed work,
@@ -18,6 +22,10 @@ interface UI work proceeds. Resume it on the user's word `huh`; see the exact
 **Delivery decision, 6 November 2026:** website-only. Native wrappers, installation
 prompts, PWA packaging, and app-store releases are removed from scope. Keep browser
 navigation, responsive layouts, visitor work, and website cache invalidation intact.
+
+**Homepage behavior, 7 November 2026:** motion and short interaction sounds default on without
+homepage toggle buttons. Preserve system reduced motion, browser autoplay
+restrictions, hidden-tab suspension, and existing language lesson audio controls.
 
 **Latest visual decision, 6 November 2026:** use the existing language UI for shared
 borders, buttons, bars, headers, footers, and panels throughout the site. Preserve

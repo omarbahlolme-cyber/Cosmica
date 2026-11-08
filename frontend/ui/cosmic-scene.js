@@ -1,9 +1,10 @@
 import { createSpaceBackdrop } from "./space-backdrop.js";
+export { createSubjectIcon } from "./subject-star-clusters.js";
+export { createSubjectCardArt } from "./subject-card-art.js";
 import { createSubjectGalaxy as makeGalaxy, GALAXY_PALETTES as PALETTES } from "./subject-star-clusters.js";
 /* Interactive galaxy navigation. Illustration is SVG; destinations remain HTML controls. */
-const TAU = Math.PI * 2;
 let sceneSequence = 0;
-const POSITIONS = { languages: [69, 46], science: [87, 19], computing: [48, 68], engineering: [88, 66], humanities: [47, 38], health: [21, 56], earth: [68, 81], business: [29, 85], arts: [49, 13] };
+const POSITIONS = { languages: [69, 46], science: [87, 19], computing: [59, 13], engineering: [88, 66], humanities: [47, 38], health: [26, 56], earth: [68, 81], business: [29, 85], arts: [48, 68] };
 export function createCosmicScene({ mount, galaxies, onGalaxyEnter, onHover, reducedMotion = false }) {
   if (!mount || !galaxies || !Object.keys(galaxies).length) throw new Error("A mount and galaxy registry are required.");
   const sceneId = `cosmica-galaxies-${++sceneSequence}`;
@@ -22,6 +23,8 @@ export function createCosmicScene({ mount, galaxies, onGalaxyEnter, onHover, red
   const camera = [0, 0, 62], coarsePointer = window.matchMedia("(pointer: coarse)").matches;
   try {
     const backdrop = createSpaceBackdrop(background, sceneId, { compact: coarsePointer || width <= 640 });
+    // Selected catalogs continue the same rendered sky, rather than a second pattern.
+    mount.closest("main")?.style.setProperty("--galaxy-backdrop", background.style.backgroundImage);
     cleanup.push(() => backdrop.destroy());
     Object.entries(galaxies).forEach(([id, galaxy]) => {
       const record = makeGalaxy(id, galaxy, sceneId), button = document.createElement("button");
@@ -47,9 +50,7 @@ export function createCosmicScene({ mount, galaxies, onGalaxyEnter, onHover, red
         record.rotor.setAttribute("transform", `rotate(${a.toFixed(3)})`);
         record.shimmer.setAttribute("opacity", (.83 + Math.sin(elapsed * .8 + i) * .13).toFixed(3));
         const pulse = focused && motionEnabled && now < previewUntil ? Math.sin((1 - (previewUntil - now) / 180) * Math.PI) * 0.012 : 0;
-        record.approach.setAttribute("transform", `scale(${(zoom * (1 + (focused ? 0.055 : 0) + pulse + (selected ? travel * 0.06 : 0))).toFixed(4)})`); record.halo.setAttribute("opacity", focused ? "1" : selected ? "0.85" : "0.65"); record.button.classList.toggle("is-previewed", focused);
-        const markerIndex = selected ? previewIndex ?? selectedWorld : null; record.marker.setAttribute("opacity", markerIndex === null ? "0" : "1");
-        if (markerIndex !== null) { const angle = markerIndex / (galaxies[record.id].worlds.length || 1) * TAU - 0.8; record.marker.setAttribute("transform", `translate(${(Math.cos(angle) * 77).toFixed(2)} ${(Math.sin(angle) * 77).toFixed(2)})`); }
+        record.approach.setAttribute("transform", `scale(${(zoom * (1 + (focused ? 0.055 : 0) + pulse + (selected ? travel * 0.06 : 0))).toFixed(4)})`); record.halo.setAttribute("opacity", selected ? "0.85" : "0.65"); record.button.classList.toggle("is-previewed", focused);
       });
       backdrop.draw(elapsed); renderedFrames++;
     };

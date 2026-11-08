@@ -1,0 +1,42 @@
+/* Layer glass over native button colors without replacing icons or pseudo-elements. */
+.glass-button { isolation: isolate; }
+.glass-button-position { position: relative; }
+.button-close-icon { display: grid; place-items: center; line-height: 0; }
+.button-close-icon svg { display: block; width: 14px; height: 14px; flex: none; }
+button:is(.ux-close, #uxMapView) { display: grid; place-items: center; padding: 0; }
+button.account-close > span:not(.button-glass) { position: relative; overflow: hidden; }
+.button-glass {
+  position: absolute; inset: 0; z-index: 2; display: block;
+  overflow: hidden; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(125deg, #a48aff30, transparent 48%, #58e8da24),
+    linear-gradient(180deg, #ffffff25, #ffffff04 45%, #11102c16);
+  box-shadow: inset 0 1px 0 #e0d4ff66, inset 1px 0 0 #bb9bff30, inset -1px -1px 0 #6cebdd26;
+}
+.button-glass::after {
+  content: ""; position: absolute; top: -100%; left: 0;
+  width: 100%; height: 300%; pointer-events: none;
+  background: linear-gradient(90deg, transparent 35%, #e8fbff59 50%, transparent 65%);
+  transform: rotate(18deg) translateX(-150%);
+  transition: transform .25s ease;
+}
+.glass-button:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) .button-glass::after {
+  transform: rotate(18deg) translateX(150%);
+}
+.glass-button:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) > .button-glass {
+  background: linear-gradient(125deg, #b69aff45, transparent 45%, #58efdb38), linear-gradient(180deg, #ffffff2b, #ffffff06 55%, #241c3e12);
+}
+body .glass-button:is(.primary, .home-primary, .home-search-all, .button-primary) {
+  background: linear-gradient(125deg, #b49aff, #a18af5 52%, #8fcde5);
+  border-color: #cbb8ff; color: #171126;
+}
+body .glass-button:is(.primary, .home-primary, .home-search-all, .button-primary):is(:hover, :focus-visible) {
+  background: linear-gradient(125deg, #c6adff, #b29cfc 52%, #a0e7ee);
+}
+.glass-button:is(:disabled, [aria-disabled="true"]) > .button-glass { display: none; }
+/* Use the same full-surface sweep for profile/menu buttons as every other control. */
+button.account-trigger.glass-button::after,
+.account-menu-links button.glass-button::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .glass-button .button-glass::after { transition: none; opacity: 0; }
+}

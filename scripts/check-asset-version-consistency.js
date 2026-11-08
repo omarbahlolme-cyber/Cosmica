@@ -48,6 +48,8 @@ const ASSET_RULES = [
   { file: "style.css", attr: "href", required: true },
   { file: "app.js", attr: "src", required: true },
   { file: "maps/style-maps.css", attr: "href", required: false },
+  { file: "ui/language-experience.css", attr: "href", required: false },
+  { file: "ui/language-experience.js", attr: "src", required: false },
 ];
 
 /* --------------------------------------------------------------------------

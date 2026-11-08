@@ -1,4 +1,137 @@
 /* Shared chrome matches learning.css. Galaxy artwork and map targets stay native. */
+body.universe-page #uxListView.home-sidebar {
+  background: linear-gradient(145deg, #c7e7ff1c, #17223535 48%, #649fae0f), #0a142b99;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border-color: #c4e4ff70;
+  box-shadow: inset 0 1px 0 #e2f4ff70, inset -1px 0 0 #c0e4f32b, 18px 0 50px #02061660;
+}
+body.universe-page #homeMenuBackdrop { background: #03091455; backdrop-filter: blur(3px); }
+body.universe-page #uxListView #flightGalaxyItems .home-category {
+  background: linear-gradient(180deg, #ffffff12, #ffffff02 48%, #07102714), linear-gradient(115deg, color-mix(in srgb, var(--category-color) 20%, #151a3080), #12172999);
+  box-shadow: inset 0 1px 0 #e0edff47, inset 0 -1px 0 #a0bfd51a, 0 5px 14px #02061230;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+body.universe-page #uxListView #flightGalaxyItems .home-category:is(:hover, :focus-visible, [aria-current]) {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--category-color) 22%, #1d234080), #191e3488);
+}
+body.universe-page #homeHeroLink {
+  background: linear-gradient(180deg, #ffffff24, #ffffff05 46%, #032b3533 54%, #ffffff08), linear-gradient(125deg, #167b9d, #147e69);
+  border: 1px solid #78e8dc; color: #effffb !important;
+  backdrop-filter: blur(14px) saturate(145%);
+  box-shadow: inset 0 1px 0 #efffffc4, inset 0 2px 5px #b5fff54d, inset 0 -2px 5px #032f4c80, 0 5px 16px #061d284d;
+}
+body.universe-page #homeHeroLink:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #ffffff30, #ffffff08 46%, #032b352b 54%, #ffffff0c), linear-gradient(125deg, #1b98be, #19987c);
+  border-color: #b2fff0;
+}
+body.universe-page #homeHeroLink .ux-icon { color: inherit; }
+body.universe-page #homeHeroLink > .button-glass { background: linear-gradient(165deg, #e2fff426, transparent 48%); box-shadow: inset 1px 0 0 #d0fff64d, inset -1px 0 0 #7af6e62e; }
+/* Illustrated subject catalogs retain the existing links and learning content. */
+body.universe-page #uxWorldGrid .ux-world-card {
+  border: 1px solid #39435f; border-radius: 18px; overflow: hidden;
+  background: #171d31; box-shadow: 0 7px 22px #03061130;
+  opacity: 1;
+}
+body.universe-page #uxWorldGrid .ux-world-link { padding: 18px; min-height: 280px; }
+body.universe-page #uxWorldGrid .ux-world-art {
+  display: block; width: calc(100% + 36px); height: auto;
+  aspect-ratio: 320 / 170; margin: -18px -18px 18px;
+  overflow: hidden; border-bottom: 1px solid #ffffff0b;
+}
+body.universe-page #uxWorldGrid .ux-world-art::before,
+body.universe-page #uxWorldGrid .ux-world-art::after { content: none; }
+body.universe-page #uxWorldGrid .subject-card-scene { display: block; width: 100%; height: 100%; }
+body.universe-page #uxWorldGrid .ux-world-card h3 { color: #f5f2ff; font-size: 18px; font-weight: 600; letter-spacing: -.3px; }
+body.universe-page #uxWorldGrid .ux-world-card p { color: #b7bfd7; font-size: 13px; line-height: 1.65; margin-bottom: 6px; }
+body.universe-page #uxWorldGrid .ux-world-card.is-planned { cursor: default; }
+body.universe-page #uxWorldGrid .ux-world-card.is-planned:hover { background: #171d31; border-color: #39435f; box-shadow: 0 7px 22px #03061130; }
+body.universe-page #uxWorldGrid .ux-world-card:has(a):is(:hover, :focus-within) { border-color: #b3a2ed; background: #20253e; }
+@media (prefers-reduced-motion: no-preference) {
+  .ux-world-card:has(a):is(:hover, :focus-within) .subject-card-object { animation: subject-card-float 3s ease-in-out infinite; }
+  /* Move an HTML layer rather than repainting the shaded SVG on every frame. */
+  #uxWorldGrid .ux-world-card[data-galaxy="languages"] .subject-card-object {
+    animation: none;
+  }
+  #uxWorldGrid .language-card-motion {
+    animation: language-card-float 2.4s linear infinite paused;
+    will-change: transform;
+  }
+  #uxWorldGrid .ux-world-card:is(:hover, :focus-within) .language-card-motion {
+    animation-play-state: running;
+  }
+}
+#uxWorldGrid .language-card-motion { position: absolute; inset: 0; display: block; pointer-events: none; }
+@keyframes language-card-float {
+  0%, 100% { transform: translate3d(0, -3px, 0); animation-timing-function: cubic-bezier(.36, .57, .68, 1); }
+  25% { transform: translate3d(0, -6px, 0); animation-timing-function: cubic-bezier(.32, 0, .64, .43); }
+  50% { transform: translate3d(0, -3px, 0); animation-timing-function: cubic-bezier(.36, .57, .68, 1); }
+  75% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.32, 0, .64, .43); }
+}
+@keyframes subject-card-float {
+  0%, 100% { transform: translate(160px, 77px); }
+  50% { transform: translate(160px, 71px); }
+}
+@media (max-width: 640px) {
+  body.universe-page #uxWorldGrid .ux-world-link { min-height: 230px; padding: 14px; }
+  body.universe-page #uxWorldGrid .ux-world-art { width: calc(100% + 28px); margin: -14px -14px 14px; }
+  body.universe-page #uxWorldGrid .ux-world-card h3 { font-size: 16px; }
+  body.universe-page #uxWorldGrid .ux-world-card p { font-size: 12px; }
+}
+body.universe-page .nav.home-header .ux-search-trigger {
+  background: #0b101a;
+  border-color: #293344;
+}
+body.universe-page .nav.home-header .ux-search-trigger > .button-glass {
+  background: linear-gradient(180deg, #ffffff08, transparent 55%);
+  box-shadow: inset 0 1px 0 #ffffff0d;
+}
+body.universe-page .nav.home-header .ux-search-trigger:is(:hover, :focus-visible) { background: #131c29; }
+/* Illustrated galaxy index: color belongs to each subject, not a grey glass slab. */
+body.universe-page #flightGalaxyItems { gap: 8px; padding-block: 4px 16px; }
+body.universe-page #flightGalaxyItems .home-category {
+  min-height: 82px; padding: 12px; gap: 13px; border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--category-color) 26%, #252b43);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--category-color) 12%, #151a30), #121729 82%);
+  box-shadow: inset 0 1px 0 #ffffff08; color: #f4f1ff !important;
+}
+body.universe-page #flightGalaxyItems .home-category:is(:hover, :focus-visible, [aria-current]) {
+  border-color: color-mix(in srgb, var(--category-color) 72%, #626589);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--category-color) 22%, #1d2340), #191e34 90%);
+  box-shadow: inset 3px 0 0 var(--category-color), 0 4px 14px #06091a40;
+}
+body.universe-page #flightGalaxyItems .home-category > .button-glass { background: linear-gradient(180deg, #ffffff07, transparent); box-shadow: none; }
+body.universe-page #flightGalaxyItems .home-category-icon { width: 55px; min-width: 55px; height: 55px; }
+body.universe-page #flightGalaxyItems .home-category-icon svg { width: 55px; height: 55px; }
+body.universe-page #flightGalaxyItems .home-category-copy strong { font-size: 14px; font-weight: 600; line-height: 1.35; }
+body.universe-page #flightGalaxyItems .home-category-copy small { margin-top: 5px; font-size: 11px; color: #aeb5cf; }
+body.universe-page #flightGalaxyItems .home-category-count { background: #0d1226; border-color: #ffffff1a; color: var(--category-color); border-radius: 8px; min-width: 25px; min-height: 25px; }
+body.universe-page #flightGalaxyItems .home-category-dot { border-radius: 50%; background: var(--category-color); opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-category:is(:hover, :focus-visible) .menu-symbol-art { animation: menu-symbol-float 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes menu-symbol-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+body.universe-page #uxBack {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  padding: 8px 0; min-height: 44px; color: #68e1ff !important;
+  text-decoration: none;
+}
+body.universe-page #uxBack:is(:hover, :focus-visible) {
+  background: transparent; box-shadow: none; text-decoration: underline;
+}
+
+/* Keep native profile effects, but position the slot in the discovery header. */
+body:is(.universe-page, .flight-page) .nav-controls .account-slot {
+  flex: 0 0 auto; width: auto; margin: 0; left: auto; transform: none;
+}
+@media (max-width: 900px) {
+  body:is(.universe-page, .flight-page) .nav-controls .account-trigger { width: 44px; min-width: 44px; padding: 5px; }
+  body:is(.universe-page, .flight-page) .nav-controls :is(.account-trigger-copy, .account-trigger-caret) { display: none; }
+}
 body:is(.universe-page, .flight-page, .studio-page) {
   --ui-bg: #080b12;
   --ui-panel: #11151f;
@@ -26,7 +159,7 @@ body:is(.universe-page, .flight-page, .studio-page) {
 body.universe-page { --ux-ink: var(--ui-bg); --ux-text: var(--ui-text); --ux-muted: var(--ui-muted); --ux-line: #272b37; --ux-mint: var(--ui-accent); }
 
 /* Scope typography to interface regions, never to the galaxy scene. */
-body.universe-page :is(.home-header, .home-sidebar, .home-hero-copy, .home-catalog, .home-scene-controls, .home-mobile-nav, .ux-footer, .ux-dialog, .ux-announcement, .cookie-notice, .account-dropdown, .premium-setup-overlay, .premium-checkout-overlay),
+body.universe-page :is(.home-header, .home-sidebar, .home-hero-copy, .home-catalog, .home-mobile-nav, .ux-footer, .ux-dialog, .ux-announcement, .cookie-notice),
 body.flight-page,
 body.studio-page {
   font-family: var(--ui-font);
@@ -48,8 +181,7 @@ body.universe-page .ux-brand-name,
 body.flight-page .brand-title,
 body.studio-page .studio-brand { font-family: "Space Grotesk", var(--ui-font); font-weight: 600; }
 
-body.universe-page .nav .ux-search-trigger,
-body:is(.universe-page, .flight-page) .account-trigger {
+body.universe-page .nav .ux-search-trigger{
   min-height: 44px;
   border: 1px solid var(--ui-line);
   border-radius: 10px;
@@ -59,11 +191,7 @@ body:is(.universe-page, .flight-page) .account-trigger {
   font-family: var(--ui-font);
 }
 body.universe-page .ux-search-trigger kbd { border-radius: 4px; border-color: var(--ui-line); color: var(--ui-muted); }
-body:is(.universe-page, .flight-page) :is(.account-trigger-avatar, .account-menu-avatar) { border-radius: 50%; background: #282137; border-color: #41364f; color: #c4b4f5; }
-body:is(.universe-page, .flight-page) .account-trigger-label { color: var(--ui-text); }
-body:is(.universe-page, .flight-page) :is(.account-trigger-meta, .account-trigger-caret) { color: var(--ui-muted); }
-body.universe-page .nav .ux-search-trigger:hover,
-body:is(.universe-page, .flight-page) .account-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: #8974ba; background: #211c30; }
+body.universe-page .nav .ux-search-trigger:hover{ border-color: #8974ba; background: #211c30; }
 
 body.universe-page :is(.home-primary, .home-search-all),
 body.studio-page .button-primary {
@@ -82,7 +210,7 @@ body.universe-page :is(.home-primary, .home-search-all):hover,
 body.studio-page .button-primary:hover { background: #c6b9ff; border-color: #baa9fa; box-shadow: none; }
 body.universe-page .home-primary .ux-icon { color: #151020; }
 body.universe-page #uxMapView,
-body.universe-page :is(.home-switch-galaxy, .home-scene-controls button, .home-search-scope button, .ux-close, .home-clear-filter, .home-search-reset),
+body.universe-page :is(.home-switch-galaxy, .ux-close, .home-clear-filter, .home-search-reset),
 body.studio-page :is(.button-secondary, .preset-buttons button) {
   border: 1px solid var(--ui-line);
   border-radius: 9px;
@@ -91,11 +219,10 @@ body.studio-page :is(.button-secondary, .preset-buttons button) {
   font-family: var(--ui-font);
   box-shadow: none;
 }
-body.universe-page :is(.home-switch-galaxy, .home-scene-controls button, .home-search-scope button):hover,
+body.universe-page :is(.home-switch-galaxy):hover,
 body.studio-page :is(.button-secondary, .preset-buttons button):hover { border-color: #8974ba; background: #211c30; }
 body.universe-page :is(.home-switch-galaxy .ux-icon, .home-eyebrow) { color: var(--ui-accent); }
-body.universe-page .home-eyebrow::before { background: var(--ui-accent); box-shadow: none; }
-body.universe-page .home-search-scope button[aria-pressed="true"],
+
 body.studio-page .preset-buttons button[aria-pressed="true"] { border-color: #8974ba; background: #282137; color: #c4b4f5; }
 
 body.universe-page :is(.ux-dialog, .home-sidebar, .ux-announcement, .cookie-notice),
@@ -111,10 +238,12 @@ body.studio-page :is(.visual-panel, .controls-panel, .table-panel, .understandin
 body.universe-page .home-sidebar { border-radius: 0 12px 12px 0; }
 body.universe-page .ux-dialog { box-shadow: 0 30px 90px #0009; }
 body.universe-page .home-category { border-radius: 9px; color: #d9d8df !important; }
+body.universe-page .home-category-icon { width: 38px; min-width: 38px; }
+body.universe-page .home-category-icon svg { display: block; width: 38px; height: 34px; overflow: visible; }
 body.universe-page .home-category:is(:hover, :focus-visible, .is-previewed),
 body.universe-page .home-category[aria-current] { border-color: #41364f; background: #282137; color: #c4b4f5 !important; }
-body.universe-page :is(.home-category-count, .home-catalog-count) { color: #c4b4f5; border-color: #41364f; border-radius: 5px; }
-body.universe-page :is(.home-sidebar-description, .home-category-copy small, .home-catalog-heading p, .home-search-count, .ux-search-result small, .ux-empty, .ux-galaxy-note, #homeDescription) { color: var(--ui-muted); }
+body.universe-page .home-category-count { color: #c4b4f5; border-color: #41364f; border-radius: 5px; }
+body.universe-page :is(.home-sidebar-description, .home-category-copy small, .home-catalog-heading p, .ux-search-result small, .ux-empty, .ux-galaxy-note, #homeDescription) { color: var(--ui-muted); }
 
 body.universe-page .ux-world-card { border: 1px solid #323342; border-radius: 12px; background: linear-gradient(150deg, #1c1a29, #141823); box-shadow: none; }
 body.universe-page .ux-world-card:is(:hover, :focus-within) { border-color: #8974ba; background: #211c30; box-shadow: 0 10px 26px #0002; }
@@ -129,7 +258,7 @@ body.studio-page :is(.parameter-heading input, .prediction-form input) { border-
 body.universe-page .ux-search-field input { border: 0; background: transparent; border-radius: 0; }
 body.universe-page .skip-link { color: #07101f; background: #fff; }
 body.universe-page .ux-close { width: 44px; height: 44px; flex: 0 0 44px; }
-body.universe-page .ux-footer-links :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-block: 8px; }
+
 body.studio-page .studio-footer a { min-height: 44px; }
 body.universe-page .ux-dialog .join-actions label { color: var(--ui-text); font-size: 13px; font-weight: 500; margin-bottom: -6px; }
 body.universe-page .home-breadcrumb { font-size: 12px; }
@@ -158,7 +287,7 @@ body.studio-page .studio-footer {
   font-size: 12px;
   box-shadow: none;
 }
-body.universe-page .ux-footer { margin-inline: 0; padding: 28px max(24px, calc((100vw - 1196px) / 2)); }
+body.universe-page .ux-footer { margin-inline: 0; padding: 12px max(24px, calc((100vw - 1196px) / 2)); }
 body.home-page:not(.has-selected-category) .ux-footer { border-top-color: #272b37; }
 body.universe-page .ux-footer :is(a, button),
 body.flight-page .footer-legal-links a,
@@ -175,7 +304,6 @@ body.flight-page .brand-mark { border-radius: 12px; background: #171724; }
 body.flight-page .cookie-notice-dismiss,
 body.flight-offline .actions a { border-color: #baa9fa; border-radius: 9px; background: var(--ui-accent); color: #151020; }
 body.flight-offline button { border-radius: 9px; border-color: var(--ui-line); background: #151822; }
-body:is(.universe-page, .flight-page) .account-trigger-bubble { border-color: #41364f; border-radius: 9px; background: #282137; color: #ded5ff; box-shadow: none; }
 body.flight-page .legal-card code { border-color: var(--ui-line); border-radius: 5px; background: #151822; color: #c4b4f5; }
 /* Offline is standalone and cannot rely on the main stylesheet for notice layout. */
 body.flight-offline .cookie-notice { position: fixed; z-index: 130; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: min(720px, calc(100vw - 24px)); padding: 12px 14px; font: 13px/1.5 var(--ui-font); }
@@ -193,6 +321,61 @@ body.studio-page .prediction-form .button { font-size: 12px; }
 body.studio-page .studio-footer { border-radius: 12px; padding-inline: 20px; }
 
 @media (max-width: 640px) {
-  body.universe-page .ux-footer { padding-inline: 18px; }
+  body.universe-page .ux-footer { padding-inline: 18px; padding-bottom: calc(12px + var(--home-bottom-height, 78px) + env(safe-area-inset-bottom, 0px)); }
   body.universe-page .nav .ux-search-trigger { border-color: var(--ui-line); background: #151822; }
+}
+
+/* Discovery and secondary pages use the existing language footer. */
+body:is(.universe-page, .flight-page, .studio-page) .footer {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center;
+  gap: 8px 24px; width: 100%; max-width: none; margin: 0;
+  padding: 12px max(24px, calc((100vw - 1196px) / 2));
+  border: 0; border-top: 1px solid #272b37; border-radius: 0;
+  background: #080b12; color: #9b9eac; font: 12px/1.65 var(--ui-font); box-shadow: none;
+}
+body:is(.universe-page, .flight-page, .studio-page) .footer-inline-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 22px; min-width: 0; width: 100%; justify-self: stretch; }
+body:is(.universe-page, .flight-page, .studio-page) .footer-right-text { margin: 0; font-size: 12px; opacity: .85; }
+body:is(.universe-page, .flight-page, .studio-page) .footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body:is(.universe-page, .flight-page, .studio-page) .footer-legal-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-block: 8px; color: #68e1ff; font-size: 12px; text-decoration: none; }
+body:is(.universe-page, .flight-page, .studio-page) .footer-legal-links a:is(:hover, :focus-visible) { text-decoration: underline; }
+body:is(.universe-page, .flight-page, .studio-page) .footer-divider { opacity: .55; }
+
+@media (max-width: 640px) {
+  body:is(.universe-page, .flight-page, .studio-page) .footer { grid-template-columns: 1fr; padding-inline: 18px; }
+  body:is(.universe-page, .flight-page, .studio-page) .footer-inline-links { grid-column: 1; justify-content: flex-start; }
+  body:is(.universe-page, .flight-page, .studio-page) .footer-right-text { width: 100%; text-align: left; }
+  body:is(.universe-page, .flight-page, .studio-page) .footer-legal-links { justify-content: flex-start; }
+  
+  body.universe-page .footer { padding-bottom: calc(12px + var(--home-bottom-height, 78px) + env(safe-area-inset-bottom, 0px)); }
+}
+
+body:is(.universe-page, .flight-page, .studio-page) .footer.footer :is(span, a, button) { color: #9b9eac; opacity: 1; text-shadow: none; }
+
+body:is(.universe-page, .flight-page, .studio-page) .footer.footer :is(a, button) { color: #68e1ff; text-shadow: none; }
+body.universe-page .footer-legal-links button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
+body.universe-page .footer-legal-links button:is(:hover, :focus-visible) { text-decoration: underline; }
+
+body.universe-page .nav .home-mimi-button {
+  min-height: 44px; padding: 10px 16px; flex-shrink: 0;
+  border: 1px solid #7cefe5; border-radius: 10px;
+  background: linear-gradient(135deg, #142e31, #11303c);
+  color: #9cf9e9; font: 600 13px/1.4 var(--ui-font);
+  box-shadow: inset 0 1px 0 #c3fff54d, 0 0 16px #50dfd526;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+body.universe-page .nav .home-mimi-button:is(:hover, :focus-visible) {
+  background: linear-gradient(135deg, #1b4242, #163d4e);
+  box-shadow: inset 0 1px 0 #d4fff773, 0 0 22px #50dfd540;
+}
+@media (max-width: 900px) {
+  body.universe-page .nav .nav-links { display: flex; margin-left: auto; }
+  body.universe-page .nav-controls .ux-search-trigger { display: none; }
+  body.universe-page .nav .ux-brand { flex: 1 1 auto; min-width: 0; }
+  body.universe-page .nav .nav-controls { gap: 10px; }
+}
+@media (max-width: 390px) {
+  body.universe-page .nav .ux-brand { gap: 6px; }
+  body.universe-page .nav .ux-brand-name { font-size: 17px; letter-spacing: .1em; }
+  body.universe-page .nav .ux-brand-symbol { width: 28px; height: 28px; }
+  body.universe-page .nav .home-mimi-button { padding-inline: 10px; font-size: 12px; }
 }

@@ -329,179 +329,7 @@ body.home-alt-luxe .home-fx-comet::after {
   letter-spacing: 0.2em;
 }
 
-.brand {
-  position: relative;
-  isolation: isolate;
-  cursor: pointer;
-}
-
-.brand-mark {
-  position: relative;
-  overflow: visible;
-  flex: 0 0 auto;
-  aspect-ratio: 1 / 1;
-  transform-origin: 50% 50%;
-  will-change: transform, box-shadow, filter;
-  --brand-spin-angle: 0deg;
-  --brand-tilt-x: 0deg;
-  --brand-tilt-y: 0deg;
-  --brand-scale: 1;
-  transform: perspective(560px) rotateX(var(--brand-tilt-x)) rotateY(var(--brand-tilt-y))
-    rotate(var(--brand-spin-angle)) scale(var(--brand-scale));
-  transition:
-    filter 220ms ease,
-    box-shadow 220ms ease,
-    border-color 220ms ease;
-}
-
-@media (max-width: 960px), (hover: none), (pointer: coarse) {
-  .brand-mark {
-    transform: rotate(var(--brand-spin-angle)) scale(var(--brand-scale));
-  }
-}
-
-.brand-mark::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 38deg,
-    rgba(128, 214, 255, 0.5),
-    rgba(170, 145, 255, 0.24),
-    rgba(104, 244, 204, 0.44),
-    rgba(128, 214, 255, 0.5)
-  );
-  opacity: 0.24;
-  transform: scale(0.96);
-  filter: blur(0.3px);
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
-  pointer-events: none;
-}
-
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  border: 1px solid rgba(173, 235, 255, 0.26);
-  box-shadow:
-    inset 0 0 10px rgba(135, 214, 255, 0.22),
-    0 0 14px rgba(113, 207, 255, 0.26);
-  opacity: 0.42;
-  pointer-events: none;
-}
-
-.brand:hover .brand-mark,
-.brand.is-logo-active .brand-mark {
-  border-color: rgba(124, 220, 255, 0.76);
-  box-shadow:
-    0 0 20px rgba(88, 200, 255, 0.54),
-    0 0 34px rgba(132, 196, 255, 0.34);
-  filter: brightness(1.08);
-  --brand-scale: 1.03;
-}
-
-.brand:hover .brand-mark::before,
-.brand.is-logo-active .brand-mark::before {
-  opacity: 0.68;
-  transform: scale(1.05);
-}
-
-.brand.is-logo-spinning .brand-mark {
-  box-shadow:
-    0 0 0 1px rgba(184, 236, 255, 0.34),
-    0 0 26px rgba(111, 208, 255, 0.62),
-    0 0 42px rgba(144, 193, 255, 0.4);
-  filter: brightness(1.12) saturate(1.04);
-}
-
-.brand.is-logo-stop .brand-mark {
-  filter: brightness(1.08);
-}
-
-.brand.is-logo-breathing .brand-mark {
-  animation: homeLogoBreathGlow 4.9s ease-in-out infinite;
-}
-
-.brand.is-logo-breathing .brand-mark::before {
-  animation: homeLogoBreathRing 4.9s ease-in-out infinite;
-}
-
-.brand.is-logo-breathing .brand-mark::after {
-  animation: homeLogoBreathCore 4.9s ease-in-out infinite;
-}
-
-.brand.is-logo-burst .brand-mark {
-  box-shadow:
-    0 0 0 2px rgba(190, 236, 255, 0.36),
-    0 0 36px rgba(144, 214, 255, 0.7),
-    0 0 58px rgba(101, 210, 255, 0.5);
-  filter: brightness(1.16) saturate(1.08);
-}
-
-.brand.is-logo-burst .brand-mark::before {
-  opacity: 0.9;
-  transform: scale(1.1);
-}
-
-.brand.is-logo-burst .brand-mark::after {
-  border-color: rgba(210, 246, 255, 0.56);
-  opacity: 0.88;
-}
-
-@keyframes homeLogoBreathGlow {
-  0%,
-  100% {
-    filter: brightness(0.98);
-    box-shadow:
-      0 0 0 1px rgba(170, 230, 255, 0.1),
-      0 0 9px rgba(110, 196, 255, 0.14),
-      0 0 14px rgba(108, 194, 255, 0.1);
-  }
-  50% {
-    filter: brightness(1.06);
-    box-shadow:
-      0 0 0 1px rgba(184, 236, 255, 0.2),
-      0 0 15px rgba(124, 206, 255, 0.3),
-      0 0 24px rgba(130, 200, 255, 0.2);
-  }
-}
-
-@keyframes homeLogoBreathRing {
-  0%,
-  100% {
-    opacity: 0.18;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 0.46;
-    transform: scale(1.03);
-  }
-}
-
-@keyframes homeLogoBreathCore {
-  0%,
-  100% {
-    opacity: 0.26;
-  }
-  50% {
-    opacity: 0.52;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-mark {
-    transform: rotate(0deg) !important;
-  }
-  .brand.is-logo-breathing .brand-mark,
-  .brand.is-logo-breathing .brand-mark::before,
-  .brand.is-logo-breathing .brand-mark::after {
-    animation: none !important;
-  }
-}
+.brand { position: relative; cursor: pointer; }
 
 .nav-links {
   display: flex;
@@ -1445,7 +1273,7 @@ body.world-page .nav-links a {
 .account-trigger:hover::after,
 .account-trigger:focus-visible::after {
   opacity: 1;
-  animation: accountTriggerSheen 1.15s ease;
+  animation: accountTriggerSheen 0.4s ease;
 }
 
 .account-trigger[aria-expanded="true"] {
@@ -1571,6 +1399,15 @@ body.world-page .nav-links a {
   }
 }
 
+.account-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1204;
+  background: transparent;
+  cursor: default;
+}
+.account-backdrop[hidden] { display: none !important; }
+
 .account-dropdown {
   position: fixed;
   z-index: 1205;
@@ -1663,24 +1500,30 @@ body.world-page .nav-links a {
 }
 
 /* Shared account dismissal stays visible in guest and signed-in panels. */
-.account-dropdown-card .account-close {
+.account-dropdown .account-close {
   position: absolute;
   z-index: 3;
-  top: 10px;
-  right: 10px;
+  top: -8px;
+  right: 0;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid #303341;
+  border: 0;
   border-radius: 9px;
-  background: #151822;
+  background: transparent;
   color: #f1f0eb;
-  font: 24px/1 sans-serif;
+  font: 18px/1 sans-serif;
   cursor: pointer;
 }
-.account-close:hover { border-color: #8974ba; background: #211c30; }
+.account-dropdown .account-close > span {
+  display: grid; place-items: center; width: 20px; height: 20px;
+  border: 1px solid #61758c; border-radius: 50%; background: #151822;
+  box-shadow: 0 0 0 2px #151822, 0 0 0 3px #61758c80;
+}
+.account-dropdown .account-menu-header { margin-top: 18px; }
+.account-close:hover { color: #c5b8ff; }
 .account-close:focus-visible { outline: 2px solid #b5a5fb; outline-offset: 3px; }
 .account-dropdown .account-dropdown-card :is(.account-guest-head, .account-menu-header) { padding-right: 48px; }
 .footer .footer-legal-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-block: 8px; }
@@ -1780,6 +1623,17 @@ body.premium-setup-lock {
 .premium-checkout-overlay[hidden] {
   display: none !important;
 }
+
+.premium-setup-overlay,
+.premium-checkout-overlay {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.premium-setup-overlay button,
+.premium-checkout-overlay button { font-family: inherit; font-size: inherit; font-weight: 400; }
+.premium-setup-overlay .premium-setup-primary { color: rgb(255, 247, 232); }
+.premium-setup-overlay .premium-setup-close { color: rgba(214, 233, 252, .92); }
 
 .premium-setup-card {
   position: relative;
@@ -2781,6 +2635,10 @@ body.premium-setup-lock {
   display: none;
 }
 
+.account-dropdown .account-feedback:not(:empty) {
+  margin-top: 14px;
+}
+
 .account-feedback[data-tone="error"] {
   border-color: rgba(255, 153, 166, 0.4);
   background: rgba(72, 20, 32, 0.36);
@@ -3335,6 +3193,8 @@ body.premium-setup-lock {
   white-space: nowrap;
 }
 
+.account-menu-activity-copy { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.account-menu-activity-copy .account-menu-plan-status { margin: 0; }
 .account-menu-plan-status.is-premium {
   color: rgba(255, 223, 161, 0.94);
 }
@@ -10882,14 +10742,7 @@ body.home-alt-luxe .vista-japanese .world-vista-accent::after {
   z-index: 2;
 }
 
-.speech:hover,
-.speech:focus-visible {
-  transform: translateY(-1px);
-  box-shadow:
-    0 24px 38px rgba(3, 9, 22, 0.48),
-    0 0 0 1px rgba(145, 217, 255, 0.18),
-    inset 0 1px 0 rgba(214, 236, 255, 0.14);
-}
+
 
 .speech:focus-visible {
   outline: none;
@@ -15830,20 +15683,9 @@ body.home-alt-luxe .speech::before {
   animation-duration: 8.4s;
 }
 
-body.home-alt-luxe .speech:hover,
-body.home-alt-luxe .speech:focus-visible {
-  transform: translateY(-2px);
-  box-shadow:
-    0 28px 42px rgba(3, 9, 22, 0.52),
-    0 0 0 1px rgba(166, 225, 255, 0.2),
-    0 0 26px rgba(118, 205, 255, 0.18),
-    inset 0 1px 0 rgba(223, 241, 255, 0.14);
-}
 
-body.home-alt-luxe .speech:hover .speech-text,
-body.home-alt-luxe .speech:focus-visible .speech-text {
-  text-shadow: 0 0 16px rgba(128, 209, 255, 0.4);
-}
+
+
 
 body.home-alt-luxe .mimi-chat {
   background:
@@ -18561,3 +18403,32 @@ body.world-page :is(.world-section, #world, #language, #maps) {
     bottom: calc(132px + env(safe-area-inset-bottom));
   }
 }
+
+/* A single text color across the shared footer. */
+body .footer, body .footer :is(span, a, button) { color: #9b9eac; opacity: 1; text-shadow: none; }
+
+/* All footer actions share the sky-blue link color. */
+body .footer.footer :is(a, button) { color: #68e1ff; text-shadow: none; }
+
+/* Language account controls are shared across every page. Native sheen and menu interactions stay active. */
+body .nav .account-trigger { min-height: 44px; border: 1px solid #303341; border-radius: 10px; background: #151822; box-shadow: none; color: #d9d8df; text-shadow: none; }
+body .account-dropdown { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body .account-dropdown .account-google-button { color: #202124; }
+
+/* Mimi messages are readable text, not replay controls. */
+body #speechBubble { cursor: default; transform: none; }
+body #speechBubble .speech-text { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; max-height: none; }
+
+body.world-page .footer.footer { padding-block: 12px; }
+
+/* Account identity wraps naturally as activity counts and names grow. */
+.account-dropdown .account-menu-identity { min-width: 0; }
+.account-dropdown .account-menu-topline { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; padding-right: 0; }
+.account-dropdown .account-menu-topline .account-menu-name { flex: 1 1 8ch; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+.account-dropdown .account-menu-summary { position: static; flex: 0 1 auto; flex-direction: row; flex-wrap: wrap; align-items: flex-start; max-width: 100%; width: auto; margin-left: auto; gap: 7px; }
+
+.account-dropdown .account-menu-avatar { flex-shrink: 0; }
+
+/* Restore the account panel frame; the close control keeps its single circular border. */
+.account-dropdown .account-dropdown-card { outline: 1px solid #aec8e14d; outline-offset: 3px; }
+.account-dropdown .account-close > .button-close-icon { box-shadow: none; }

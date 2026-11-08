@@ -7,6 +7,10 @@ and [the roadmap](./ROADMAP.md) for sequencing and acceptance gates.
 
 ## 1. Purpose and standard
 
+**Visual trial, 8 November 2026:** evaluate colorful, shaded vector galaxy symbols
+with card-like hover movement as an alternative to star-drawn contours. This is
+a user-requested local presentation trial; preserve the universe navigation model.
+
 **Delivery decision, 6 November 2026:** Cosmica is a website. Native apps,
 installation prompts, and app-store distribution are outside the product scope.
 Responsive browser access remains required.
@@ -299,8 +303,12 @@ The target is sustained production craft, not a claim of parity based on a scree
 
 ### Sound and creatures
 
-Sound is optional, visibly controllable, and muted initially. Use restrained
-interface ambience, spatial cues, and expressive creature sounds where useful.
+**Homepage decision, 7 November 2026:** keep motion and short interaction sounds enabled by
+default without homepage toggle buttons. Respect system reduced motion, browser
+autoplay restrictions, and background-tab suspension. The first trusted interaction
+may unlock audio when automatic playback is blocked. Language lesson audio keeps
+its existing controls. Use restrained interface ambience, spatial cues, and
+expressive creature sounds where useful.
 Pause or suspend audio appropriately when the experience is inactive. Every essential
 cue must have a non-audio equivalent.
 

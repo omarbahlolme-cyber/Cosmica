@@ -2,6 +2,17 @@
 (() => {
   "use strict";
 
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    history.scrollRestoration = "manual";
+    const resetRefreshScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+    };
+    window.addEventListener("load", resetRefreshScroll);
+    window.addEventListener("pageshow", resetRefreshScroll);
+    resetRefreshScroll();
+  }
+
   const storageKey = "cosmica:maths:linear-functions:v1";
   const initial = { slope: 1.5, intercept: 2, mode: "line" };
   const state = { ...initial };

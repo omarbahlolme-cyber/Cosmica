@@ -1,4 +1,4 @@
-/* Original subject symbols made from deterministic, path-batched star clusters. */
+/* Shared subject contours with layered vector map artwork and deterministic stardust. */
 const NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2;
 export const GALAXY_PALETTES = {
   languages: ["#ffad68", "#a73513", "#fff0d0"], science: ["#81dcf3", "#176c92", "#e8faff"], computing: ["#79b7ff", "#254fb6", "#d3edff"],
@@ -39,11 +39,11 @@ const SYMBOLS = {
     "M-47-40L-28-45L-12-35L-19-22L-8-9L-21 2L-40-5L-48-20L-60-19",
     "M-21 2L-6 12L-12 31L-26 52L-34 31L-31 13Z",
     "M3-52L15-40L33-44L48-28L59-13L42-4L25-12L15-4L18 13L2 27L-4 8L2-7L-7-17L6-32Z",
-    "M37 28L54 24L57 38L42 45L32 39Z",
+    "M37 28L54 24L51 34L42 45L32 39Z",
   ] },
   business: { name: "growth-chart", paths: [
     "M-72 50H78M-62 47V16H-37V47M-12 47V-7H13V47M38 47V-32H63V47",
-    "M-71-9L-29-23L17-31L64-68M38-62L64-68L52-44",
+    "M-71-9L64-68M39.84-68.37L64-68L47.85-50.04",
   ] },
   arts: { name: "artist-palette", paths: [
     "M77-8C78-47 34-66-10-62C-57-59-82-23-77 13C-71 51-28 65 3 52C22 43-3 31 11 18C24 6 38 24 53 18C68 13 78 6 77-8Z",
@@ -59,7 +59,6 @@ const dot = (x, y, radius) => {
   const r = point(radius);
   return `M${point(x - r)} ${point(y)}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
 };
-const star = (x, y, r) => `M${point(x - r)} ${point(y)}l${point(r * .76)} ${point(-r * .24)}l${point(r * .24)} ${point(-r * .76)}l${point(r * .24)} ${point(r * .76)}l${point(r * .76)} ${point(r * .24)}l${point(-r * .76)} ${point(r * .24)}l${point(-r * .24)} ${point(r * .76)}l${point(-r * .24)} ${point(-r * .76)}Z`;
 function randomSource(seed) {
   let value = seed | 0;
   return () => { value = (Math.imul(value, 1664525) + 1013904223) | 0; return (value >>> 0) / 4294967296; };
@@ -70,38 +69,58 @@ function radial(id, color, stops) {
   stops.forEach(([offset, opacity]) => gradient.append(element("stop", { offset, "stop-color": color, "stop-opacity": opacity })));
   return gradient;
 }
-function clusterPaths(paths, random) {
-  let fine = "", core = "", bright = "", dust = "", starCount = 0, anchorCount = 0;
-  paths.forEach((d) => {
-    // These paths only measure the design. The rendered symbol consists of stars.
-    const contour = element("path", { d }), length = contour.getTotalLength();
-    if (!Number.isFinite(length) || length <= 0) throw new Error("Invalid subject cluster contour");
-    const steps = Math.ceil(length / 2.5);
-    for (let i = 0; i <= steps; i++) {
-      const anchor = contour.getPointAtLength(i / steps * length);
-      const x = anchor.x + normal(random) * .28, y = anchor.y + normal(random) * .28;
-      core += dot(x, y, .55 + random() * .35); starCount++;
-      for (let grain = 0; grain < 3; grain++) {
-        fine += dot(x + normal(random) * 2.3, y + normal(random) * 2.3, .22 + random() * .40); starCount++;
-      }
-      if (anchorCount % 5 === 0) dust += dot(x + normal(random) * 1.5, y + normal(random) * 1.5, 3 + random() * 2.5);
-      if (anchorCount % 17 === 0) { bright += star(x, y, 1.55 + random() * .9); starCount++; }
-      anchorCount++;
-    }
-  });
-  return { fine, core, bright, dust, starCount };
+/* Menus share the map illustration builder, including its gradients and depth. */
+let menuIconSequence = 0;
+export function createSubjectIcon(id) {
+  if (SYMBOLS[id]) {
+    const { svg } = createSubjectGalaxy(id, { seed: 12 }, "menu-icon-" + ++menuIconSequence);
+    svg.classList.remove("cs-galaxy-art");
+    svg.setAttribute("viewBox", "-110 -90 220 180");
+    svg.querySelector(".cs-vector-emblem").classList.add("menu-symbol-art");
+    return svg;
+  }
+  if (id !== "all") return null;
+  const svg = element("svg", { viewBox: "-90 -75 180 150", "aria-hidden": "true", focusable: "false", "data-subject-symbol": "galaxy-map" });
+  const prefix = "menu-universe-" + ++menuIconSequence;
+  const defs = element("defs");
+  const spiralLight = element("radialGradient", { id: prefix + "-arms", r: "65%" });
+  [["0%", "#fff0d6"], ["28%", "#e2cbff"], ["65%", "#b09af1"], ["100%", "#62568f"]].forEach(([offset, color]) => spiralLight.append(element("stop", { offset, "stop-color": color })));
+  defs.append(spiralLight, radial(prefix + "-glow", "#b5a0ff", [[0,.35],[.45,.15],[1,0]]));
+  svg.append(defs);
+  const group = element("g", { class: "menu-symbol-art" });
+  group.append(element("ellipse", { rx: 79, ry: 53, fill: "url(#" + prefix + "-glow)" }));
+  const spiral = element("g", { transform: "rotate(-22)" });
+  for (let arm = 0; arm < 2; arm++) {
+    const points = Array.from({ length: 90 }, (_, i) => {
+      const t = i / 89 * 6.2, radius = 8 + t * 9;
+      const angle = t + arm * Math.PI;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius * .62];
+    });
+    const d = polygon(points, false);
+    spiral.append(element("path", { d, fill: "none", stroke: "#463f70", "stroke-width": 11, "stroke-linecap": "round", transform: "translate(0 3)" }), element("path", { d, fill: "none", stroke: "url(#" + prefix + "-arms)", "stroke-width": 8, "stroke-linecap": "round" }));
+  }
+  group.append(spiral, element("circle", { r: 15, fill: "#ffcf86", opacity: .16 }), element("circle", { r: 9, fill: "#ffda9c" }), element("circle", { cx: -2, cy: -2, r: 4, fill: "#fff7df" }));
+  [[-64,-37,2],[61,32,2.5],[42,-48,1.5]].forEach(([cx,cy,r]) => group.append(element("circle", { cx, cy, r, fill: "#e2d7ff", opacity: .8 })));
+  svg.append(group);
+  return svg;
 }
+
 export function createSubjectGalaxy(id, metadata, prefix) {
   const symbol = SYMBOLS[id];
   if (!symbol) throw new Error("Unknown subject galaxy: " + id);
   const [accent, shadow, coreColor] = GALAXY_PALETTES[id], random = randomSource(metadata.seed || 12);
   const svg = element("svg", { class: "cs-galaxy-art", viewBox: "-130 -90 260 180", "aria-hidden": "true", focusable: "false", preserveAspectRatio: "xMidYMid meet", "data-subject-symbol": symbol.name, xmlns: NS });
-  const defs = element("defs"), haloId = `${prefix}-${id}-halo`, cloudId = `${prefix}-${id}-cloud`;
-  defs.append(radial(haloId, accent, [[0,.32],[.4,.12],[1,0]]), radial(cloudId, shadow, [[0,.36],[.5,.12],[1,0]])); svg.append(defs);
+  const defs = element("defs"), haloId = `${prefix}-${id}-halo`, cloudId = `${prefix}-${id}-cloud`, mistId = `${prefix}-${id}-mist`;
+  const mistColor = { languages: "#f78cab", science: "#a18cff", computing: "#65eadb", engineering: "#ffca7a", humanities: "#e799d2", health: "#77cfff", earth: "#75a8ff", business: "#ff987e", arts: "#82baff" }[id];
+  defs.append(radial(haloId, accent, [[0,.32],[.4,.12],[1,0]]), radial(cloudId, shadow, [[0,.36],[.5,.12],[1,0]]), radial(mistId, mistColor, [[0,.28],[.4,.1],[1,0]])); svg.append(defs);
   const approach = element("g", { class: "cs-galaxy-approach" });
   const halo = element("ellipse", { cx: 0, cy: 0, rx: 125, ry: 84, fill: `url(#${haloId})` });
   const rotor = element("g", { class: "cs-galaxy-rotor" });
   rotor.append(element("ellipse", { cx: -17, cy: 9, rx: 110, ry: 61, fill: `url(#${cloudId})`, transform: "rotate(-23)" }));
+  rotor.append(
+    element("ellipse", { cx: -22, cy: -13, rx: 66, ry: 29, fill: `url(#${haloId})`, transform: "rotate(-24)" }),
+    element("ellipse", { cx: 24, cy: 17, rx: 75, ry: 34, fill: `url(#${mistId})`, opacity: .45, transform: "rotate(-24)" }),
+  );
   let field = "", arms = "";
   for (let i = 0; i < 280; i++) {
     const angle = random() * TAU, radius = 30 + Math.sqrt(random()) * 94;
@@ -112,18 +131,35 @@ export function createSubjectGalaxy(id, metadata, prefix) {
     arms += dot(Math.cos(angle) * radius + normal(random) * 4, Math.sin(angle) * radius * .56 + normal(random) * 3, .2 + random() * .45);
   }
   rotor.append(element("path", { d: field, fill: accent, opacity: .34 }), element("path", { d: arms, fill: accent, opacity: .38 }));
-  const particles = clusterPaths(symbol.paths, random);
-  const cluster = element("g", { class: "cs-subject-cluster", "data-star-count": particles.starCount });
-  cluster.append(
-    element("path", { d: particles.dust, fill: accent, opacity: .055 }),
-    element("path", { d: particles.fine, fill: accent, opacity: .72 }),
-    element("path", { d: particles.core, fill: accent, stroke: accent, "stroke-width": 2.8, opacity: .13 }),
-    element("path", { d: particles.core, fill: coreColor, opacity: .94 }),
-  );
-  const shimmer = element("path", { d: particles.bright, fill: "#fff8ec", opacity: .9, class: "cs-cluster-shimmer" });
+  const enamelId = prefix + "-" + id + "-enamel";
+  const enamel = element("linearGradient", { id: enamelId, x1: "15%", y1: "0%", x2: "85%", y2: "100%" });
+  [[0, coreColor], [.3, accent], [1, mistColor]].forEach(([offset, color]) => enamel.append(element("stop", { offset, "stop-color": color })));
+  defs.append(enamel);
+  const cluster = element("g", { class: "cs-subject-cluster cs-vector-emblem", "data-art-style": "layered-vector" });
+  const filled = ["languages", "engineering", "humanities", "health", "earth", "arts"].includes(id);
+  symbol.paths.forEach((original, index) => {
+    let d = original;
+    if (id === "languages" && index === 1) d = "M8-23H66Q79-23 79-10V35Q79 47 66 47H56V62L36 47H1Q-11 47-11 35V-10Q-11-23 8-23Z";
+    let fill = index === 0 && filled ? "url(#" + enamelId + ")" : "none";
+    let stroke = filled && index === 0 ? accent : coreColor;
+    let width = filled && index === 0 ? 3 : 7;
+    if (id === "languages" && index === 1) { fill = mistColor; stroke = coreColor; width = 3; }
+    if (id === "languages" && index > 1) { stroke = "#242642"; width = 5; }
+    if (id === "earth" && index > 0) { fill = "#b7f4c4"; stroke = "#7ad8b3"; width = 2; }
+    if (id === "engineering" && index === 1) { fill = "#151d38"; stroke = coreColor; }
+    if (id === "science") { stroke = [accent, "#b6a0ff", "#ffcf86", coreColor][index]; if (index === 3) fill = "#ffcf86"; }
+    if (id === "computing") { stroke = [accent, "#b6a0ff", "#ffcf86"][index]; width = 12; }
+    if (id === "arts" && index > 0) { fill = ["#ffb78c", "#ffe49c", "#8aead0", "#9dc9ff"][index - 1]; stroke = "#77568d"; width = 2; }
+    if (id === "business") { stroke = index ? "#91e9d6" : accent; width = index ? 7 : 8; }
+    cluster.append(element("path", { d, fill: fill === "none" ? "none" : shadow, stroke: shadow, "stroke-width": width + 3, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(0 5)", opacity: .8, class: "cs-emblem-depth" }));
+    cluster.append(element("path", { d, fill, stroke, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", class: "cs-emblem-face" }));
+  });
+  const shimmer = element("g", { class: "cs-cluster-shimmer" });
+  for (let i = 0; i < 12; i++) {
+    const angle = i / 12 * TAU + .2, radius = 85 + random() * 19;
+    shimmer.append(element("circle", { cx: Math.cos(angle) * radius, cy: Math.sin(angle) * radius * .65, r: i % 3 ? .9 : 1.8, fill: i % 2 ? accent : coreColor, opacity: .7 }));
+  }
   cluster.append(shimmer);
-  const marker = element("g", { opacity: 0, class: "cs-galaxy-focus-star" });
-  marker.append(element("circle", { r: 6, fill: accent, opacity: .22 }), element("path", { d: star(0,0,3), fill: "#fff4d4" }));
-  approach.append(halo, rotor, cluster, marker); svg.append(approach);
-  return { id, form: symbol.name, svg, approach, rotor, halo, marker, shimmer, angle: (random() - .5) * 12 };
+  approach.append(halo, rotor, cluster); svg.append(approach);
+  return { id, form: symbol.name, svg, approach, rotor, halo, shimmer, angle: (random() - .5) * 12 };
 }
